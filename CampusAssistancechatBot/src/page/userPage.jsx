@@ -1,312 +1,248 @@
-import React, { useState, useRef, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { FaPaperPlane, FaSignOutAlt, FaUser, FaRobot } from 'react-icons/fa'
-import supabase from '../supabase/supabase.js'
+import React, { useState } from "react";
 
-function UserDashboard() {
-  const [messages, setMessages] = useState([
-    {
-      id: 1,
-      type: 'bot',
-      content: 'Hello! I\'m your Campus Assistant AI. How can I help you today?',
-      timestamp: new Date()
+export default function ChatPage() {
+  const [messages, setMessages] = useState([]);
+  const [input, setInput] = useState("");
+
+  const handleSend = () => {
+    if (input.trim() !== "") {
+      setMessages([...messages, { text: input, sender: "user" }]);
+      setInput("");
+      
+      // Simulate AI response after a delay
+      setTimeout(() => {
+        setMessages(prev => [...prev, { text: "Thank you for your message! How else can I help you?", sender: "ai" }]);
+      }, 1000);
     }
-  ])
-  const [inputMessage, setInputMessage] = useState('')
-  const [isLoading, setIsLoading] = useState(false)
-  const messagesEndRef = useRef(null)
-  const navigate = useNavigate()
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
-  }
-
-  useEffect(() => {
-    scrollToBottom()
-  }, [messages])
-
-  const handleLogout = async () => {
-    try {
-      await supabase.auth.signOut()
-      localStorage.removeItem('user')
-      navigate("/")
-    } catch (error) {
-      console.error("Error logging out:", error)
-    }
-  }
-
-  const handleSendMessage = async (e) => {
-    e.preventDefault()
-    if (!inputMessage.trim() || isLoading) return
-
-    const userMessage = {
-      id: Date.now(),
-      type: 'user',
-      content: inputMessage,
-      timestamp: new Date()
-    }
-
-    setMessages(prev => [...prev, userMessage])
-    setInputMessage('')
-    setIsLoading(true)
-
-    // Simulate AI response (replace with actual AI integration)
-    setTimeout(() => {
-      const botResponse = {
-        id: Date.now() + 1,
-        type: 'bot',
-        content: `I understand you're asking about: "${inputMessage}". This is a simulated response. In a real implementation.`,
-        timestamp: new Date()
-      }
-      setMessages(prev => [...prev, botResponse])
-      setIsLoading(false)
-    }, 1500)
-  }
+  };
 
   return (
-    <>
-      <style>
-        {`
-           * {
-             margin: 0;
-             padding: 0;
-             box-sizing: border-box;
-           }
-           body, html {
-             margin: 0;
-             padding: 0;
-             height: 100%;
-             width: 100%;
-             overflow: hidden;
-           }
-           @keyframes typing {
-             0%, 60%, 100% {
-               transform: translateY(0);
-             }
-             30% {
-               transform: translateY(-10px);
-             }
-           }
-         `}
-      </style>
-      <div style={styles.container}>
-        {/* Header */}
-        <div style={styles.header}>
-          <div style={styles.headerContent}>
-            <h1 style={styles.title}>Campus Assistant AI</h1>
-            <button onClick={handleLogout} style={styles.logoutButton}>
-              <FaSignOutAlt /> Logout
-            </button>
+    <div className="chat-container">
+      {/* Header with logout button */}
+      <header className="chat-header">
+        <span className="title">IARE Chatbot</span>
+        <button className="logout-btn">🚪 Logout</button>
+      </header>
+      
+      {/* Messages area */}
+      <div className="messages-container">
+        {messages.length === 0 ? (
+          <div className="welcome-section">
+            <div className="bot-icon">🤖</div>
+            <div className="welcome-text">Hello! I'm your Campus Assistant AI. How can I help you today?</div>
           </div>
-        </div>
-
-        {/* Messages Container */}
-        <div style={styles.messagesContainer}>
-          {messages.map((message) => (
-            <div key={message.id} style={message.type === 'user' ? styles.userMessage : styles.botMessage}>
-              <div style={styles.messageContent}>
-                <div style={styles.avatar}>
-                  {message.type === 'user' ? <FaUser /> : <FaRobot />}
-                </div>
-                <div style={styles.messageText}>
-                  {message.content}
-                </div>
-              </div>
-              <div style={styles.timestamp}>
-                {message.timestamp.toLocaleTimeString()}
-              </div>
+        ) : (
+          messages.map((msg, index) => (
+            <div key={index} className={`message ${msg.sender}`}>
+              <div className="message-content">{msg.text}</div>
             </div>
-          ))}
-
-          {isLoading && (
-            <div style={styles.botMessage}>
-              <div style={styles.messageContent}>
-                <div style={styles.avatar}>
-                  <FaRobot />
-                </div>
-                <div style={styles.typingIndicator}>
-                  <div style={styles.dot}></div>
-                  <div style={styles.dot}></div>
-                  <div style={styles.dot}></div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Input Form */}
-        <div style={styles.inputContainer}>
-          <form onSubmit={handleSendMessage} style={styles.inputForm}>
-            <input
-              type="text"
-              value={inputMessage}
-              onChange={(e) => setInputMessage(e.target.value)}
-              placeholder="Type your message here..."
-              style={styles.input}
-              disabled={isLoading}
-            />
-            <button type="submit" style={styles.sendButton} disabled={isLoading || !inputMessage.trim()}>
-              <FaPaperPlane />
-            </button>
-          </form>
-        </div>
+          ))
+        )}
       </div>
-    </>
-  )
+      
+      {/* Input bar */}
+      <div className="input-container">
+        <input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && handleSend()}
+          placeholder="Type your message here..."
+          className="message-input"
+        />
+        <button onClick={handleSend} className="send-button">
+          <span>➤</span>
+        </button>
+      </div>
+      
+      {/* Styling to match the image exactly */}
+      <style>{`
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+        
+        html, body, #root {
+          height: 100%;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+          width: 100%;
+        }
+        
+        .chat-container {
+          display: flex;
+          flex-direction: column;
+          height: 100vh;
+          background: #1a1a1a;
+        }
+        
+        .chat-header {
+          background: #000;
+          color: #00ff7f;
+          padding: 15px 20px;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          border-bottom: 1px solid #333;
+        }
+        
+        .title {
+          font-size: 1.2rem;
+          font-weight: 600;
+        }
+        
+        .logout-btn {
+          background: #dc2626;
+          color: white;
+          border: none;
+          padding: 8px 16px;
+          border-radius: 6px;
+          cursor: pointer;
+          font-size: 0.9rem;
+          transition: background 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+          background: #b91c1c;
+        }
+        
+        .messages-container {
+          flex: 1;
+          overflow-y: auto;
+          padding: 20px;
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+          background: #2d2d2d;
+        }
+        
+        .welcome-section {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          height: 100%;
+          text-align: center;
+          color: white;
+        }
+        
+        .bot-icon {
+          font-size: 4rem;
+          margin-bottom: 20px;
+          color: #00ff7f;
+        }
+        
+        .welcome-text {
+          font-size: 1.1rem;
+          max-width: 400px;
+          line-height: 1.6;
+          color: #e0e0e0;
+        }
+        
+        .message {
+          display: flex;
+          margin-bottom: 10px;
+        }
+        
+        .message.user {
+          justify-content: flex-end;
+        }
+        
+        .message.ai {
+          justify-content: flex-start;
+        }
+        
+        .message-content {
+          max-width: 70%;
+          padding: 12px 18px;
+          border-radius: 18px;
+          font-size: 0.95rem;
+          line-height: 1.4;
+          word-wrap: break-word;
+        }
+        
+        .message.user .message-content {
+          background: #00ff7f;
+          color: #000;
+          border-bottom-right-radius: 4px;
+        }
+        
+        .message.ai .message-content {
+          background: #404040;
+          color: white;
+          border-bottom-left-radius: 4px;
+        }
+        
+        .input-container {
+          display: flex;
+          padding: 20px;
+          gap: 12px;
+          background: #1a1a1a;
+          border-top: 1px solid #333;
+        }
+        
+        .message-input {
+          flex: 1;
+          padding: 14px 18px;
+          border: 1px solid #404040;
+          border-radius: 25px;
+          background: #2d2d2d;
+          color: white;
+          font-size: 1rem;
+          outline: none;
+          transition: all 0.3s ease;
+        }
+        
+        .message-input::placeholder {
+          color: #888;
+        }
+        
+        .message-input:focus {
+          border-color: #00ff7f;
+          box-shadow: 0 0 0 2px rgba(0, 255, 127, 0.2);
+        }
+        
+        .send-button {
+          width: 50px;
+          height: 50px;
+          border: none;
+          border-radius: 50%;
+          background: #00ff7f;
+          color: #000;
+          font-size: 1.2rem;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.3s ease;
+        }
+        
+        .send-button:hover {
+          background: #00cc66;
+          transform: scale(1.05);
+        }
+        
+        .send-button:active {
+          transform: scale(0.95);
+        }
+        
+        /* Scrollbar styling */
+        .messages-container::-webkit-scrollbar {
+          width: 6px;
+        }
+        
+        .messages-container::-webkit-scrollbar-track {
+          background: #1a1a1a;
+        }
+        
+        .messages-container::-webkit-scrollbar-thumb {
+          background: #404040;
+          border-radius: 3px;
+        }
+        
+        .messages-container::-webkit-scrollbar-thumb:hover {
+          background: #555;
+        }
+      `}</style>
+    </div>
+  );
 }
-
-const styles = {
-  container: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100vh',
-    width: '100vw',
-    background: 'linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 50%, #0d2e0d 100%)',
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    margin: 0,
-    padding: 0,
-    overflow: 'hidden',
-  },
-  header: {
-    background: 'rgba(0, 0, 0, 0.8)',
-    backdropFilter: 'blur(10px)',
-    borderBottom: '1px solid rgba(34, 197, 94, 0.3)',
-    padding: '15px 20px',
-    zIndex: 1000,
-  },
-  headerContent: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    maxWidth: '1200px',
-    margin: '0 auto',
-  },
-  title: {
-    color: '#22c55e',
-    fontSize: '24px',
-    fontWeight: 'bold',
-    textShadow: '0 0 10px rgba(34, 197, 94, 0.5)',
-  },
-  logoutButton: {
-    background: 'rgba(220, 38, 38, 0.8)',
-    color: 'white',
-    border: 'none',
-    padding: '10px 15px',
-    borderRadius: '8px',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    fontSize: '14px',
-    transition: 'all 0.3s ease',
-    backdropFilter: 'blur(5px)',
-  },
-  messagesContainer: {
-    flex: 1,
-    overflowY: 'auto',
-    padding: '20px',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '20px',
-  },
-  userMessage: {
-    alignSelf: 'flex-end',
-    maxWidth: '70%',
-  },
-  botMessage: {
-    alignSelf: 'flex-start',
-    maxWidth: '70%',
-  },
-  messageContent: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    gap: '12px',
-    background: 'rgba(255, 255, 255, 0.1)',
-    backdropFilter: 'blur(10px)',
-    padding: '15px',
-    borderRadius: '15px',
-    border: '1px solid rgba(34, 197, 94, 0.2)',
-    boxShadow: '0 4px 15px rgba(0, 0, 0, 0.3)',
-  },
-  avatar: {
-    width: '35px',
-    height: '35px',
-    borderRadius: '50%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '16px',
-    flexShrink: 0,
-  },
-  messageText: {
-    color: 'white',
-    fontSize: '16px',
-    lineHeight: '1.5',
-    flex: 1,
-  },
-  timestamp: {
-    color: 'rgba(255, 255, 255, 0.6)',
-    fontSize: '12px',
-    marginTop: '5px',
-    textAlign: 'right',
-  },
-  typingIndicator: {
-    display: 'flex',
-    gap: '4px',
-    alignItems: 'center',
-  },
-  dot: {
-    width: '8px',
-    height: '8px',
-    borderRadius: '50%',
-    background: '#22c55e',
-    animation: 'typing 1.4s infinite ease-in-out',
-  },
-  inputContainer: {
-    background: 'rgba(0, 0, 0, 0.8)',
-    backdropFilter: 'blur(10px)',
-    borderTop: '1px solid rgba(34, 197, 94, 0.3)',
-    padding: '20px',
-  },
-  inputForm: {
-    display: 'flex',
-    gap: '15px',
-    maxWidth: '1200px',
-    margin: '0 auto',
-  },
-  input: {
-    flex: 1,
-    background: 'rgba(255, 255, 255, 0.1)',
-    border: '2px solid rgba(34, 197, 94, 0.3)',
-    borderRadius: '25px',
-    padding: '15px 20px',
-    color: 'white',
-    fontSize: '16px',
-    outline: 'none',
-    backdropFilter: 'blur(5px)',
-    transition: 'border-color 0.3s ease',
-  },
-  sendButton: {
-    background: 'linear-gradient(135deg, #22c55e, #16a34a)',
-    color: 'white',
-    border: 'none',
-    borderRadius: '50%',
-    width: '60px',
-    height: '60px',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '18px',
-    transition: 'all 0.3s ease',
-    boxShadow: '0 4px 15px rgba(34, 197, 94, 0.3)',
-  },
-}
-
-export default UserDashboard
