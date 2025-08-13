@@ -61,7 +61,7 @@ function LoginPage() {
         setSuccessMessage("Login successful! Redirecting...");
         localStorage.setItem('user', JSON.stringify(data.user));
         setTimeout(() => {
-          navigate("/home");
+          navigate("/user");
         }, 1500);
       }
     } catch (err) {
