@@ -14,6 +14,12 @@ function LoginPage() {
   const [showUsers, setShowUsers] = useState(false);
   const navigate = useNavigate();
 
+  // Email validation function
+  const validateEmail = (email) => {
+    const emailRegex = /^[^\s@]+@iare\.ac\.in$/;
+    return emailRegex.test(email);
+  };
+
   // Fetch existing users from the database
   const fetchExistingUsers = async () => {
     try {
@@ -42,6 +48,11 @@ function LoginPage() {
 
     if (!email || !password) {
       setErrorMessage("Please fill all fields");
+      return;
+    }
+
+    if (!validateEmail(email)) {
+      setErrorMessage("Please use college email address");
       return;
     }
 
@@ -107,7 +118,7 @@ function LoginPage() {
 
           <input
             type="email"
-            placeholder="Email"
+            placeholder="username@iare.ac.in"
             style={styles.input}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -250,9 +261,14 @@ const styles = {
     color: "white",
     background: "rgba(0,0,0,0.5)",
     borderRadius: "50%",
-    padding: "8px",
+    width: "32px",
+    height: "32px",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
     fontSize: "16px",
     transition: "background-color 0.3s ease",
+    marginTop: "-10px",
   },
   linkText: {
     marginTop: "20px",
