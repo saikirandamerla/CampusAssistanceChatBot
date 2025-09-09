@@ -1,10 +1,14 @@
+
 import React, { useState } from "react";
 import { FaSignOutAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import Sidebar from "../components/sidebar";
 
 export default function UserDashboard() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [history, setHistory] = useState([]);
   const navigate = useNavigate();
   const apiKey = import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_GOOGLE_API_KEY;
 
@@ -14,6 +18,7 @@ export default function UserDashboard() {
     // Add user's message to chat
     const newMessages = [...messages, { text: input, sender: "user" }];
     setMessages(newMessages);
+    setHistory((prev) => [...prev, { text: input, sender: "user" }]);
     setInput("");
 
     try {
@@ -65,8 +70,9 @@ export default function UserDashboard() {
         data?.candidates?.[0]?.content?.parts?.[0]?.text ||
         "Sorry, I couldn't understand that.";
 
-      // Add AI's response to chat
-      setMessages((prev) => [...prev, { text: aiResponse, sender: "ai" }]);
+  // Add AI's response to chat
+  setMessages((prev) => [...prev, { text: aiResponse, sender: "ai" }]);
+  setHistory((prev) => [...prev, { text: aiResponse, sender: "ai" }]);
     } catch (error) {
       console.error("API Error:", error);
       setMessages((prev) => [
@@ -81,7 +87,9 @@ export default function UserDashboard() {
   };
 
   return (
-    <div className="chat-container">
+    <div style={{ display: 'flex', height: '100vh' }}>
+      <Sidebar open={sidebarOpen} onToggle={() => setSidebarOpen((prev) => !prev)} history={history} />
+      <div className="chat-container" style={{ flex: 1 }}>
       {/* Header */}
       <header className="chat-header">
         <span className="title">IARE Chatbot</span>
@@ -150,6 +158,7 @@ export default function UserDashboard() {
         .messages-container::-webkit-scrollbar { width: 6px; }
         .messages-container::-webkit-scrollbar-thumb { background: #404040; border-radius: 3px; }
       `}</style>
+      </div>
     </div>
   );
 }
