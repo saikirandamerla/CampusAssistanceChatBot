@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { FaSignOutAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/sidebar";
@@ -11,6 +11,38 @@ export default function UserDashboard() {
   const [history, setHistory] = useState([]);
   const navigate = useNavigate();
   const apiKey = import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.VITE_GOOGLE_API_KEY;
+  // Allow overriding the model with an env var. If not set, user can pick from ListModels.
+  const envModel = import.meta.env.VITE_MODEL_NAME || null;
+  const [modelsList, setModelsList] = useState([]);
+  const [selectedModel, setSelectedModel] = useState(() => {
+    return localStorage.getItem('selectedModel') || envModel || null;
+  });
+
+  useEffect(() => {
+    // Fetch available models to allow choosing a supported one (helps avoid 404s)
+    if (!apiKey) return;
+    const listUrl = `https://generativelanguage.googleapis.com/v1/models?key=${apiKey}`;
+    fetch(listUrl)
+      .then((r) => r.json())
+      .then((data) => {
+        // data.models usually contains an array; store it for UI
+        if (data && Array.isArray(data.models)) {
+          setModelsList(data.models);
+          // Auto-select first model if none selected
+          if (!selectedModel && data.models.length > 0) {
+            const first = data.models[0];
+            const name = first.name || first.model || first.id || first.modelId || null;
+            if (name) {
+              setSelectedModel(name);
+              localStorage.setItem('selectedModel', name);
+            }
+          }
+        } else {
+          console.info('ListModels response:', data);
+        }
+      })
+      .catch((err) => console.warn('Could not list models:', err));
+  }, []); // run once
 
   const handleSend = async () => {
     if (input.trim() === "") return;
@@ -30,9 +62,22 @@ export default function UserDashboard() {
         return;
       }
 
-      // Call Gemini Generative Language API (PaLM text-bison is deprecated)
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${apiKey}`,
+      // Call Generative Language API. Use selectedModel (from env, localStorage or ListModels).
+      if (!selectedModel) {
+        setMessages((prev) => [
+          ...prev,
+          { text: 'No model selected. Please choose a model in the header or set VITE_MODEL_NAME in .env', sender: 'ai' },
+        ]);
+        return;
+      }
+
+      let modelPath = selectedModel;
+      if (!modelPath.startsWith('models/') && !modelPath.startsWith('/v1/')) {
+        modelPath = `models/${modelPath}`;
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1/${modelPath}:generateContent?key=${apiKey}`;
+      const res = await fetch(endpoint,
         {
           method: "POST",
           headers: {
@@ -58,6 +103,31 @@ export default function UserDashboard() {
       if (!res.ok) {
         const errorBody = await res.text();
         console.error("Gemini API error:", res.status, errorBody);
+
+        // If the API says model/method is not found (404) - fetch available models to help debugging
+        if (res.status === 404 && apiKey) {
+          try {
+            const listRes = await fetch(`https://generativelanguage.googleapis.com/v1/models?key=${apiKey}`);
+            const listBody = await listRes.json();
+            console.info('Available models (ListModels):', listBody);
+            setMessages((prev) => [
+              ...prev,
+              {
+                text: `API error (404): requested model or method not found. Check console for available models. You can set a supported model via VITE_MODEL_NAME in your .env file.`,
+                sender: 'ai',
+              },
+            ]);
+            return;
+          } catch (listErr) {
+            console.error('Error listing models:', listErr);
+            setMessages((prev) => [
+              ...prev,
+              { text: `API error (${res.status}). Check console for details.`, sender: "ai" },
+            ]);
+            return;
+          }
+        }
+
         setMessages((prev) => [
           ...prev,
           { text: `API error (${res.status}). Check console for details.`, sender: "ai" },
@@ -93,9 +163,33 @@ export default function UserDashboard() {
       {/* Header */}
       <header className="chat-header">
         <span className="title">IARE Chatbot</span>
-        <button type="button" className="btn btn-danger btn-sm" onClick={handleLogout}>
-          <FaSignOutAlt className="me-1" /> Logout
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          {modelsList && modelsList.length > 0 ? (
+            <select
+              value={selectedModel || ''}
+              onChange={(e) => {
+                setSelectedModel(e.target.value);
+                localStorage.setItem('selectedModel', e.target.value);
+              }}
+              style={{ background: '#000', color: '#00ff7f', border: '1px solid #333', padding: '6px', borderRadius: 6 }}
+            >
+              {modelsList.map((m, i) => {
+                const name = m.name || m.model || m.id || m.modelId || String(m);
+                return (
+                  <option key={i} value={name} style={{ background: '#111', color: '#fff' }}>
+                    {name}
+                  </option>
+                );
+              })}
+            </select>
+          ) : (
+            <div style={{ color: '#888', fontSize: 13 }}>Model: {selectedModel || 'unknown'}</div>
+          )}
+          
+          <button type="button" className="btn btn-danger btn-sm" onClick={handleLogout}>
+            <FaSignOutAlt className="me-1" /> Logout
+          </button>
+        </div>
       </header>
 
       {/* Messages */}
