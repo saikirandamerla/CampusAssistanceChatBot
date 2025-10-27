@@ -10,35 +10,17 @@ function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-  const [existingUsers, setExistingUsers] = useState([]);
-  const [showUsers, setShowUsers] = useState(false);
+  const [isAdminMode, setIsAdminMode] = useState(false);
   const navigate = useNavigate();
 
   // Email validation function
   const validateEmail = (email) => {
+    if (isAdminMode) {
+      // Admin can use any email
+      return email.includes('@');
+    }
     const emailRegex = /^[^\s@]+@iare\.ac\.in$/;
     return emailRegex.test(email);
-  };
-
-  // Fetch existing users from the database
-  const fetchExistingUsers = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('users') // Replace 'users' with your actual table name
-        .select('*')
-        .limit(10); // Limit to first 10 users for display
-
-      if (error) {
-        console.error('Error fetching users:', error);
-        return;
-      }
-
-      if (data) {
-        setExistingUsers(data);
-      }
-    } catch (err) {
-      console.error('Error:', err);
-    }
   };
 
   const handleLogin = async (e) => {
@@ -52,8 +34,26 @@ function LoginPage() {
     }
 
     if (!validateEmail(email)) {
-      setErrorMessage("Please use college email address");
+      setErrorMessage(isAdminMode ? "Please enter a valid email" : "Please use college email address");
       return;
+    }
+
+    // Admin login check
+    if (isAdminMode) {
+      // Simple admin check (in production, use proper authentication)
+      if (email === 'admin@iare.ac.in' && password === 'admin123') {
+        setSuccessMessage("Admin login successful! Redirecting...");
+        localStorage.setItem('admin', JSON.stringify({ email, role: 'admin' }));
+        setTimeout(() => {
+          navigate("/admin");
+        }, 1500);
+        setIsLoading(false);
+        return;
+      } else {
+        setErrorMessage("Invalid admin credentials");
+        setIsLoading(false);
+        return;
+      }
     }
 
     setIsLoading(true);
@@ -114,11 +114,39 @@ function LoginPage() {
             e.currentTarget.style.transform = "scale(1)";
           }}
         >
-          <h2 style={styles.title}>Login</h2>
+          <div style={styles.logoContainer}>
+            <div style={styles.logo}>🤖</div>
+            <h2 style={styles.title}>Campus Assistant</h2>
+            <p style={styles.tagline}>IARE Chatbot Portal</p>
+          </div>
+
+          {/* Mode Toggle */}
+          <div style={styles.modeToggle}>
+            <button
+              type="button"
+              style={{
+                ...styles.toggleButton,
+                ...((!isAdminMode) ? styles.toggleButtonActive : {})
+              }}
+              onClick={() => setIsAdminMode(false)}
+            >
+              Student Login
+            </button>
+            <button
+              type="button"
+              style={{
+                ...styles.toggleButton,
+                ...((isAdminMode) ? styles.toggleButtonActive : {})
+              }}
+              onClick={() => setIsAdminMode(true)}
+            >
+              Admin Login
+            </button>
+          </div>
 
           <input
             type="email"
-            placeholder="username@iare.ac.in"
+            placeholder={isAdminMode ? "admin@iare.ac.in" : "username@iare.ac.in"}
             style={styles.input}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
@@ -155,8 +183,16 @@ function LoginPage() {
           )}
 
           <button type="submit" style={styles.button} disabled={isLoading}>
-            {isLoading ? "Logging in..." : "Login"}
+            {isLoading ? "Logging in..." : (isAdminMode ? "Admin Login" : "Student Login")}
           </button>
+
+          {isAdminMode && (
+            <div style={styles.adminNote}>
+              <strong>Demo Credentials:</strong><br />
+              Email: admin@iare.ac.in<br />
+              Password: admin123
+            </div>
+          )}
         </form>
       </div>
     </>
@@ -195,7 +231,7 @@ const styles = {
     width: "100vw",
     justifyContent: "center",
     alignItems: "center",
-    background: "linear-gradient(to right, skyblue, green, black)",
+    background: "linear-gradient(135deg, #000 0%, #0a3d0a 50%, #00ff7f 100%)",
     position: "fixed",
     top: 0,
     left: 0,
@@ -206,48 +242,89 @@ const styles = {
     overflow: "hidden",
   },
   form: {
-    backgroundColor: "rgba(0,0,0,0.7)",
+    backgroundColor: "rgba(0,0,0,0.9)",
     padding: "40px",
-    borderRadius: "15px",
-    boxShadow: "0px 0px 20px rgba(255,255,255,0.3)",
-    width: "400px",
+    borderRadius: "20px",
+    boxShadow: "0px 0px 40px rgba(0,255,127,0.4)",
+    border: "2px solid rgba(0,255,127,0.3)",
+    width: "450px",
     textAlign: "center",
-    minHeight: "500px",
+    minHeight: "550px",
     display: "flex",
     flexDirection: "column",
     justifyContent: "center",
+    backdropFilter: "blur(10px)",
+  },
+  logoContainer: {
+    marginBottom: "30px",
+  },
+  logo: {
+    fontSize: "4rem",
+    marginBottom: "10px",
+    filter: "drop-shadow(0 0 10px #00ff7f)",
+  },
+  tagline: {
+    color: "#888",
+    fontSize: "14px",
+    marginTop: "5px",
+  },
+  modeToggle: {
+    display: "flex",
+    gap: "10px",
+    marginBottom: "30px",
+    background: "rgba(0,0,0,0.5)",
+    padding: "5px",
+    borderRadius: "10px",
+  },
+  toggleButton: {
+    flex: 1,
+    padding: "12px",
+    background: "transparent",
+    border: "none",
+    color: "#888",
+    borderRadius: "8px",
+    cursor: "pointer",
+    fontSize: "14px",
+    fontWeight: "600",
+    transition: "all 0.3s ease",
+  },
+  toggleButtonActive: {
+    background: "linear-gradient(135deg, #00ff7f 0%, #00cc66 100%)",
+    color: "#000",
+    boxShadow: "0 4px 15px rgba(0,255,127,0.4)",
   },
   title: {
-    color: "white",
-    marginBottom: "30px",
-    fontSize: "32px",
+    color: "#00ff7f",
+    marginBottom: "5px",
+    fontSize: "28px",
     fontWeight: "bold",
+    textShadow: "0 0 20px rgba(0,255,127,0.5)",
   },
   input: {
     width: "100%",
     padding: "15px",
     marginBottom: "20px",
-    borderRadius: "8px",
-    border: "2px solid rgba(255,255,255,0.3)",
+    borderRadius: "10px",
+    border: "2px solid rgba(0,255,127,0.3)",
     outline: "none",
     fontSize: "16px",
-    backgroundColor: "rgba(255,255,255,0.1)",
+    backgroundColor: "rgba(0,255,127,0.05)",
     color: "white",
-    transition: "border-color 0.3s ease",
+    transition: "all 0.3s ease",
   },
   button: {
     width: "100%",
-    padding: "15px",
-    backgroundColor: "skyblue",
-    color: "black",
+    padding: "16px",
+    background: "linear-gradient(135deg, #00ff7f 0%, #00cc66 100%)",
+    color: "#000",
     fontWeight: "bold",
     border: "none",
-    borderRadius: "8px",
+    borderRadius: "10px",
     cursor: "pointer",
     fontSize: "18px",
     marginTop: "10px",
-    transition: "background-color 0.3s ease, transform 0.2s ease",
-    boxShadow: "0 4px 6px rgba(0,0,0,0.1)",
+    transition: "all 0.3s ease",
+    boxShadow: "0 6px 20px rgba(0,255,127,0.4)",
   },
   passwordWrapper: {
     position: "relative",
@@ -281,21 +358,32 @@ const styles = {
   },
   errorMessage: {
     color: "#ff6b6b",
-    backgroundColor: "rgba(255, 107, 107, 0.1)",
+    backgroundColor: "rgba(255, 107, 107, 0.15)",
     padding: "15px",
-    borderRadius: "8px",
+    borderRadius: "10px",
     marginBottom: "20px",
-    fontSize: "16px",
-    border: "1px solid rgba(255, 107, 107, 0.3)",
+    fontSize: "15px",
+    border: "2px solid rgba(255, 107, 107, 0.5)",
+    animation: "shake 0.5s",
   },
   successMessage: {
-    color: "#51cf66",
-    backgroundColor: "rgba(81, 207, 102, 0.1)",
+    color: "#00ff7f",
+    backgroundColor: "rgba(0, 255, 127, 0.15)",
     padding: "15px",
-    borderRadius: "8px",
+    borderRadius: "10px",
     marginBottom: "20px",
-    fontSize: "16px",
-    border: "1px solid rgba(81, 207, 102, 0.3)",
+    fontSize: "15px",
+    border: "2px solid rgba(0, 255, 127, 0.5)",
+  },
+  adminNote: {
+    marginTop: "20px",
+    padding: "15px",
+    background: "rgba(0,255,127,0.1)",
+    border: "1px solid rgba(0,255,127,0.3)",
+    borderRadius: "8px",
+    fontSize: "13px",
+    color: "#aaa",
+    textAlign: "left",
   },
   usersList: {
     marginTop: "15px",
