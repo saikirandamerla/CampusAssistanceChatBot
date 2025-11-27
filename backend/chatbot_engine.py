@@ -64,6 +64,28 @@ class CampusChatbot:
             
             # CSE - Data Science
             {'name': 'Dr. P Nagesh', 'designation': 'Professor & HOD CSE (DS)', 'email': 'hod.ds@iare.ac.in', 'phone': '', 'department': 'CSE-DS', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {
+                'name': 'Dr. K Rajendra Prasad',
+                'designation': 'Professor & Head',
+                'email': 'dr.rajendraprasad@iare.ac.in',
+                'phone': '',
+                'department': 'CSE Data Science',
+                'profile_url': 'https://www.iare.ac.in',
+                'faculty_id': 'IARE11023',
+                'experience': '25 Years, 8 Months',
+                'experience_iare': '9 Years, 9 Months',
+                'dob': 'Tuesday, April 5, 1977',
+                'employment_status': 'Full Time',
+                'jntuh_id': '2605-160310-131957',
+                'aicte_id': '1-2908 8913 93',
+                'ug_degree': 'Jawaharlal Nehru Technological University, Hyderabad, TS, 1999',
+                'pg_degree': 'Visvesvaraya Technological University, Belgum, Karnataka, 2004',
+                'phd_degree': 'Jawaharlal Nehru Technological University, Anantapur, AP, 2015',
+                'qualification': 'Ph.D',
+                'specialization': 'Data Mining, Pattern Recognition, Artificial Intelligence, Speech and Signal Processing, Soft Computing Techniques, Information Retrieval Techniques, Data Visualization Methods',
+                'vidwan_link': 'https://iare.irins.org/profile/357633',
+                'youtube_link': 'https://www.youtube.com/channel/UCrN2YGajq0ITaokeOn2LEpQ'
+            },
             {'name': 'Dr. M Vijaya Kumar', 'designation': 'Associate Professor', 'email': 'vijayakumar.ds@iare.ac.in', 'phone': '', 'department': 'CSE-DS', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
             {
                 'name': 'Ms. S Bhagyashree',
@@ -243,10 +265,10 @@ Ask me anything about campus - I'm here to help! 🚀"""
                 ]
             },
             'exam': {
-                'patterns': ['exam', 'examination', 'test', 'semester', 'cia', 'aat', 'internal', 'internals'],
+                'patterns': ['exam', 'examination', 'test', 'semester', 'cia', 'aat', 'internal', 'internals', 'when is exam', 'exam schedule', 'exam date', 'exam timing', 'upcoming exam'],
                 'responses': [
-                    "**📊 IARE Examination & Marks Structure:**\n\n**Internal Assessment (CIA):**\n• **CIA-1 (Mid-Term 1):** 10 marks\n• **CIA-2 (Mid-Term 2):** 10 marks\n• **AAT (Alternative Assessment Tool):** 5 marks\n• **Total Internal:**  40 marks\n\n**End Semester Exam:** 30 marks\n\n**Total Course Marks:** 100 marks\n\nResults are declared within 2 weeks of exams. Check student portal for detailed marks.",
-                    "**Examination Pattern:**\n\nEach subject evaluation includes:\n✅ CIA-1: 10 marks (Mid-term examination)\n✅ CIA-2: 10 marks (Mid-term examination)\n✅ AAT: 5 marks (Assignments/Quiz/Presentation)\n✅ End Semester: 30 marks\n\nCarry your ID card and hall ticket to exams. No electronic devices allowed. Check exam timetable on student portal 2 weeks in advance."
+                    "📅 **Examination Status**\n\n**There are no exams scheduled at this time.**\n\nIf any exams are scheduled in the future, I will inform you immediately.\n\n**📊 IARE Examination & Marks Structure:**\n\n**Internal Assessment (CIA):**\n• **CIA-1 (Mid-Term 1):** 10 marks\n• **CIA-2 (Mid-Term 2):** 10 marks\n• **AAT (Alternative Assessment Tool):** 5 marks\n• **Total Internal:** 40 marks\n\n**End Semester Exam:** 60 marks\n\n**Total Course Marks:** 100 marks\n\n💡 **Stay Updated:** Follow your department notice board and student portal for exam announcements.",
+                    "📢 **Exam Information**\n\n**Currently, there are no exams scheduled.**\n\nWhen exams are announced, I will inform you with:\n✅ Exam dates and timings\n✅ Exam schedule/timetable\n✅ Hall ticket information\n✅ Important instructions\n\n**General Examination Pattern:**\n• CIA-1: 10 marks (Mid-term examination)\n• CIA-2: 10 marks (Mid-term examination)\n• AAT: 5 marks (Assignments/Quiz/Presentation)\n• End Semester: 60 marks\n\n**Important Reminders:**\n• Always carry your ID card and hall ticket to exams\n• No electronic devices allowed\n• Check student portal regularly for updates\n\n📧 For queries, contact your department office."
                 ]
             },
             'marks': {
@@ -689,7 +711,7 @@ Ask me anything about campus - I'm here to help! 🚀"""
                 response += f"   • Mid-1: {m1} | Mid-2: {m2}\n"
                 response += f"   • **Total Internal: {total}/40**\n\n"
             
-            response += "\n📌 **Note:** End semester exam (30 marks) will be added after semester completion."
+            response += "\n📌 **Note:** End semester exam (60 marks) will be added after semester completion."
             
             return response
             
@@ -884,6 +906,9 @@ Ask me anything about campus - I'm here to help! 🚀"""
                         # Links
                         if profile.get('vidwan_link'):
                             response += f"**Academic Identity:** [View Vidwan Profile]({profile['vidwan_link']})\n\n"
+                        
+                        if profile.get('youtube_link'):
+                            response += f"**Video Lectures:** [YouTube Channel]({profile['youtube_link']})\n\n"
                         
                         if profile.get('profile_url'):
                             response += f"**Profile Page:** [Click here to view]({profile['profile_url']})\n\n"
