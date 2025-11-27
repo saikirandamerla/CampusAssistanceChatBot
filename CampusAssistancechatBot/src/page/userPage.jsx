@@ -50,90 +50,40 @@ export default function UserDashboard() {
     setIsTyping(true);
 
     try {
-      // Try backend first (with campus-specific knowledge)
-      try {
-        const res = await fetch(`${BACKEND_URL}/api/chat`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ 
-            message: messageText,
-            user_id: JSON.parse(localStorage.getItem('user') || '{}').id || 'anonymous'
-          }),
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          const aiMsg = {
-            text: data.response,
-            sender: "ai",
-            timestamp: new Date().toLocaleTimeString(),
-            intent: data.intent,
-            confidence: data.confidence
-          };
-          setMessages(prev => [...prev, aiMsg]);
-          if (data.suggestions && data.suggestions.length > 0) {
-            setSuggestions(data.suggestions);
-          }
-          setIsTyping(false);
-          return;
-        }
-      } catch (backendError) {
-        console.log("Backend unavailable, falling back to Gemini");
-      }
-
-      // Fallback to Gemini API
-      if (!apiKey) {
-        setMessages((prev) => [
-          ...prev,
-          { 
-            text: "Server is temporarily unavailable. Please try again later.", 
-            sender: "ai",
-            timestamp: new Date().toLocaleTimeString()
-          },
-        ]);
-        setIsTyping(false);
-        return;
-      }
-
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${apiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{
-              role: "user",
-              parts: [{ text: `As a campus assistant chatbot, answer this question: ${messageText}` }],
-            }],
-            generationConfig: {
-              temperature: 0.7,
-              topK: 40,
-              topP: 0.95,
-              maxOutputTokens: 400,
-            },
-          }),
-        }
-      );
+      // Use local Flask backend with campus-specific knowledge and staff lookup
+      const res = await fetch(`${BACKEND_URL}/api/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          message: messageText,
+          user_id: JSON.parse(localStorage.getItem('user') || '{}').user_id || '23951A62B0'
+        }),
+      });
 
       if (!res.ok) {
-        throw new Error(`API error: ${res.status}`);
+        throw new Error(`Backend error: ${res.status}`);
       }
 
       const data = await res.json();
-      const aiResponse = data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-        "Sorry, I couldn't understand that.";
-
-      setMessages((prev) => [...prev, { 
-        text: aiResponse, 
+      const aiMsg = {
+        text: data.response,
         sender: "ai",
-        timestamp: new Date().toLocaleTimeString()
-      }]);
+        timestamp: new Date().toLocaleTimeString(),
+        intent: data.intent,
+        confidence: data.confidence
+      };
+      setMessages(prev => [...prev, aiMsg]);
+      
+      // Update suggestions if provided by backend
+      if (data.suggestions && data.suggestions.length > 0) {
+        setSuggestions(data.suggestions);
+      }
     } catch (error) {
-      console.error("API Error:", error);
+      console.error("Backend Error:", error);
       setMessages((prev) => [
         ...prev,
         { 
-          text: "Error connecting to AI service. Please try again.", 
+          text: "⚠️ Unable to connect to the chatbot backend. Please ensure:\n1. Flask server is running (python app.py)\n2. Backend is accessible at http://localhost:5000\n3. Check the terminal for any errors", 
           sender: "ai",
           timestamp: new Date().toLocaleTimeString()
         },
@@ -147,23 +97,56 @@ export default function UserDashboard() {
     handleSend(suggestion);
   };
 
-  // Format markdown text (bold, line breaks, etc.)
+  // Format markdown text (bold, line breaks, links, etc.)
   const formatMessage = (text) => {
     if (!text) return text;
     
-    // Convert **text** to bold
+    // Step 1: Convert **text** to bold
     let formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
     
-    // Convert line breaks to <br>
+    // Step 2: Convert markdown links [text](url) to clickable links that open in new tab
+    // This must be done BEFORE plain URL conversion to avoid double-processing
+    formatted = formatted.replace(
+      /\[([^\]]+)\]\(([^)]+)\)/g,
+      '<a href="$2" target="_blank" rel="noopener noreferrer" class="message-link">$1</a>'
+    );
+    
+    // Step 3: Convert plain URLs to clickable links (only if not already in a link tag)
+    // Use a placeholder to protect already-converted links
+    const linkPlaceholder = '___LINK_PROTECTED___';
+    const links = [];
+    
+    // Temporarily replace <a> tags with placeholders
+    formatted = formatted.replace(/<a [^>]+>.*?<\/a>/g, (match) => {
+      links.push(match);
+      return linkPlaceholder;
+    });
+    
+    // Now convert plain URLs
+    formatted = formatted.replace(
+      /(https?:\/\/[^\s<]+)/g, 
+      '<a href="$1" target="_blank" rel="noopener noreferrer" class="message-link">$1</a>'
+    );
+    formatted = formatted.replace(
+      /(www\.[^\s<]+)/g, 
+      '<a href="http://$1" target="_blank" rel="noopener noreferrer" class="message-link">$1</a>'
+    );
+    
+    // Restore the protected links
+    links.forEach((link) => {
+      formatted = formatted.replace(linkPlaceholder, link);
+    });
+    
+    // Step 4: Convert line breaks to <br>
     formatted = formatted.replace(/\n/g, '<br />');
     
-    // Convert bullet points • to styled bullets
+    // Step 5: Convert bullet points • to styled bullets
     formatted = formatted.replace(/•/g, '<span class="bullet">•</span>');
     
-    // Style numbered emojis (1️⃣, 2️⃣, etc.)
+    // Step 6: Style numbered emojis (1️⃣, 2️⃣, etc.)
     formatted = formatted.replace(/([\d]️⃣)/g, '<span class="emoji-number">$1</span>');
     
-    // Style other emojis
+    // Step 7: Style other emojis
     formatted = formatted.replace(/(👋|🤖|📚|💡|🎯|✅|🧠|⚡|💬|📊|🚀|😊)/g, '<span class="emoji">$1</span>');
     
     return formatted;
@@ -418,6 +401,30 @@ export default function UserDashboard() {
         .message-content .emoji-number {
           font-size: 1.2em;
           margin-right: 6px;
+        }
+        
+        .message-link {
+          color: #00ff7f;
+          text-decoration: underline;
+          font-weight: 600;
+          transition: all 0.3s ease;
+          cursor: pointer;
+        }
+        
+        .message-link:hover {
+          color: #00e068;
+          text-decoration: none;
+          text-shadow: 0 0 8px rgba(0, 255, 127, 0.5);
+        }
+        
+        .message-wrapper.user .message-link {
+          color: #000;
+          font-weight: 700;
+        }
+        
+        .message-wrapper.user .message-link:hover {
+          color: #1a1a1a;
+          text-shadow: none;
         }
         
         .message-wrapper.user .message-content { 

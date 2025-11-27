@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from "react-router-dom";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-import supabase from '../supabase/supabase.js';
+
+const BACKEND_URL = "http://localhost:5000";
 
 function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -40,17 +41,34 @@ function LoginPage() {
 
     // Admin login check
     if (isAdminMode) {
-      // Simple admin check (in production, use proper authentication)
-      if (email === 'admin@iare.ac.in' && password === 'admin123') {
-        setSuccessMessage("Admin login successful! Redirecting...");
-        localStorage.setItem('admin', JSON.stringify({ email, role: 'admin' }));
-        setTimeout(() => {
-          navigate("/admin");
-        }, 1500);
+      try {
+        const res = await fetch(`${BACKEND_URL}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          setErrorMessage(data.error || "Invalid admin credentials");
+          setIsLoading(false);
+          return;
+        }
+
+        if (data.success && data.user.role === 'admin') {
+          setSuccessMessage("Admin login successful! Redirecting...");
+          localStorage.setItem('admin', JSON.stringify(data.user));
+          setTimeout(() => {
+            navigate("/admin");
+          }, 1500);
+        } else {
+          setErrorMessage("Not authorized as admin");
+        }
         setIsLoading(false);
         return;
-      } else {
-        setErrorMessage("Invalid admin credentials");
+      } catch (err) {
+        setErrorMessage("Login failed. Please try again.");
         setIsLoading(false);
         return;
       }
@@ -58,25 +76,36 @@ function LoginPage() {
 
     setIsLoading(true);
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email,
-        password: password,
+      // Student login via SQLite backend
+      const res = await fetch(`${BACKEND_URL}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
       });
 
-      if (error) {
-        setErrorMessage("Invalid email or password");
+      const data = await res.json();
+      console.log("Login response:", data);
+
+      if (!res.ok) {
+        setErrorMessage(data.error || "Invalid email or password");
+        setIsLoading(false);
         return;
       }
 
-      if (data?.session) {
+      if (data.success) {
+        console.log("Login successful, saving user:", data.user);
         setSuccessMessage("Login successful! Redirecting...");
         localStorage.setItem('user', JSON.stringify(data.user));
+        console.log("Navigating to /user");
         setTimeout(() => {
           navigate("/user");
         }, 1500);
+      } else {
+        setErrorMessage("Login failed. Please try again.");
       }
     } catch (err) {
-      setErrorMessage("An unexpected error occurred. Please try again.");
+      console.error("Authentication error:", err);
+      setErrorMessage("Login failed. Server might be offline.");
     } finally {
       setIsLoading(false);
     }
@@ -186,13 +215,9 @@ function LoginPage() {
             {isLoading ? "Logging in..." : (isAdminMode ? "Admin Login" : "Student Login")}
           </button>
 
-          {isAdminMode && (
-            <div style={styles.adminNote}>
-              <strong>Demo Credentials:</strong><br />
-              Email: admin@iare.ac.in<br />
-              Password: admin123
-            </div>
-          )}
+          <div style={styles.linkText}>
+            <Link to="/forgot-password" style={styles.link}>Forgot Password?</Link>
+          </div>
         </form>
       </div>
     </>
@@ -204,7 +229,6 @@ function HomePage() {
 
   const handleLogout = async () => {
     try {
-      await supabase.auth.signOut();
       localStorage.removeItem('user');
       navigate("/");
     } catch (error) {
@@ -353,8 +377,9 @@ const styles = {
     fontSize: "16px",
   },
   link: {
-    color: "skyblue",
+    color: "#00ff7f",
     textDecoration: "none",
+    fontWeight: "bold",
   },
   errorMessage: {
     color: "#ff6b6b",

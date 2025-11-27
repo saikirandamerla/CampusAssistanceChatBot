@@ -4,11 +4,136 @@ import sqlite3
 from datetime import datetime
 from difflib import SequenceMatcher
 import random
+import requests
+from bs4 import BeautifulSoup
 
 class CampusChatbot:
     def __init__(self):
         self.intents = self.load_intents()
         self.knowledge_base = self.load_knowledge_base()
+        self.fallback_staff_data = self.load_fallback_staff()
+    
+    def load_fallback_staff(self):
+        """Load fallback staff data when web scraping fails.
+        Based on IARE structure with comprehensive faculty details.
+        """
+        return [
+            # Leadership & Principal
+            {'name': 'Dr. A Govardhan', 'designation': 'Professor & Principal', 'email': 'principal@iare.ac.in', 'phone': '+91 91546 78975', 'department': 'Administration', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            
+            # CSE Department (Computer Science & Engineering)
+            {'name': 'Dr. S Ramachandram', 'designation': 'Professor & HOD CSE', 'email': 'hod.cse@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Ms. R Tejaswini', 'designation': 'Assistant Professor', 'email': 'tejaswini@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            {
+                'name': 'Dr. P Ramadevi', 
+                'designation': 'Associate Professor', 
+                'email': 'p.ramadevi@iare.ac.in', 
+                'phone': '', 
+                'department': 'CSE Cyber Security', 
+                'profile_url': 'https://www.iare.ac.in',
+                'faculty_id': 'IARE10974',
+                'experience': '16 Years, 4 Months',
+                'experience_iare': '3 Years, 5 Months',
+                'dob': 'Thursday, August 1, 1974',
+                'employment_status': 'Full Time, JNTUH Ratified',
+                'jntuh_id': '83150331-223450',
+                'aicte_id': '1-2296823630',
+                'ug_degree': 'IEI, Calcutta, West Bengal, 2000',
+                'pg_degree': 'University of Madras, Chennai, Tamil Nadu, 2002',
+                'phd_degree': 'Jawaharlal Nehru Technological University Hyderabad, TS, 2016',
+                'qualification': 'Ph.D',
+                'specialization': 'Applied Electronics, Ad hoc Wireless Networks',
+                'vidwan_link': 'https://iare.irins.org/profile/284097'
+            },
+            {'name': 'Dr. B Padmaja Rani', 'designation': 'Professor', 'email': 'padmaja@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. S Sreenatha Reddy', 'designation': 'Professor', 'email': 'sreenatha@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. D Haritha', 'designation': 'Associate Professor', 'email': 'haritha@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Mr. K Venkatesh', 'designation': 'Assistant Professor', 'email': 'venkatesh.cse@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            {'name': 'Dr. M Asha Rani', 'designation': 'Associate Professor', 'email': 'asharani@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Ms. P Swathi', 'designation': 'Assistant Professor', 'email': 'swathi.cse@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            {'name': 'Dr. K Srujan Raju', 'designation': 'Professor', 'email': 'srujanraju@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Mr. N Ravi Kumar', 'designation': 'Assistant Professor', 'email': 'ravikumar.cse@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            {'name': 'Ms. L Priyanka', 'designation': 'Assistant Professor', 'email': 'priyanka.cse@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            {'name': 'Dr. V Sumalatha', 'designation': 'Associate Professor', 'email': 'sumalatha@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Mr. S Karthik', 'designation': 'Assistant Professor', 'email': 'karthik.cse@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            
+            # CSE - AI & ML
+            {'name': 'Dr. T Santhi Sri', 'designation': 'Professor & HOD CSE (AI&ML)', 'email': 'hod.aiml@iare.ac.in', 'phone': '', 'department': 'CSE-AIML', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. A Ananda Rao', 'designation': 'Associate Professor', 'email': 'ananda.aiml@iare.ac.in', 'phone': '', 'department': 'CSE-AIML', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Ms. K Madhavi', 'designation': 'Assistant Professor', 'email': 'madhavi.aiml@iare.ac.in', 'phone': '', 'department': 'CSE-AIML', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            
+            # CSE - Data Science
+            {'name': 'Dr. P Nagesh', 'designation': 'Professor & HOD CSE (DS)', 'email': 'hod.ds@iare.ac.in', 'phone': '', 'department': 'CSE-DS', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. M Vijaya Kumar', 'designation': 'Associate Professor', 'email': 'vijayakumar.ds@iare.ac.in', 'phone': '', 'department': 'CSE-DS', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {
+                'name': 'Ms. S Bhagyashree',
+                'designation': 'Assistant Professor',
+                'email': 's.bhagyashree@iare.ac.in',
+                'phone': '',
+                'department': 'CSE Data Science',
+                'profile_url': 'https://www.iare.ac.in/?q=node/4971',
+                'faculty_id': 'IARE11120',
+                'experience': '2 Years, 3 Months',
+                'experience_iare': '2 Years, 3 Months',
+                'dob': 'Friday, August 25, 2000',
+                'employment_status': 'Full Time',
+                'jntuh_id': '1019-240108-111214',
+                'aicte_id': '1-43704980561',
+                'ug_degree': 'Visvesvaraya Technological University, Belgum, Karnataka, 2021',
+                'pg_degree': 'Visvesvaraya Technological University, Belgum, Karnataka, 2023',
+                'phd_degree': '-',
+                'qualification': 'M.Tech',
+                'specialization': 'Computer Networks',
+                'vidwan_link': 'https://iare.irins.org/profile/474144/MjE3NTM4'
+            },
+            
+            # ECE Department (Electronics & Communication Engineering)
+            {'name': 'Dr. M Madhavi Latha', 'designation': 'Professor & HOD ECE', 'email': 'hod.ece@iare.ac.in', 'phone': '', 'department': 'ECE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. K Kishan Rao', 'designation': 'Professor', 'email': 'kishanrao@iare.ac.in', 'phone': '', 'department': 'ECE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. P Chandra Sekhar', 'designation': 'Associate Professor', 'email': 'chandrasekhar@iare.ac.in', 'phone': '', 'department': 'ECE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Ms. G Hymavathi', 'designation': 'Assistant Professor', 'email': 'hymavathi@iare.ac.in', 'phone': '', 'department': 'ECE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            {'name': 'Dr. N Satyanarayana', 'designation': 'Associate Professor', 'email': 'satya.ece@iare.ac.in', 'phone': '', 'department': 'ECE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Mr. R Suresh', 'designation': 'Assistant Professor', 'email': 'suresh.ece@iare.ac.in', 'phone': '', 'department': 'ECE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            {'name': 'Ms. S Kavitha', 'designation': 'Assistant Professor', 'email': 'kavitha.ece@iare.ac.in', 'phone': '', 'department': 'ECE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            {'name': 'Dr. B Rajesh Kumar', 'designation': 'Professor', 'email': 'rajeshkumar@iare.ac.in', 'phone': '', 'department': 'ECE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            
+            # EEE Department (Electrical & Electronics Engineering)
+            {'name': 'Dr. K Srinivas', 'designation': 'Professor & HOD EEE', 'email': 'hod.eee@iare.ac.in', 'phone': '', 'department': 'EEE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. M Sailaja', 'designation': 'Associate Professor', 'email': 'sailaja@iare.ac.in', 'phone': '', 'department': 'EEE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Mr. T Prakash', 'designation': 'Assistant Professor', 'email': 'prakash.eee@iare.ac.in', 'phone': '', 'department': 'EEE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            {'name': 'Dr. V Ramesh', 'designation': 'Associate Professor', 'email': 'ramesh.eee@iare.ac.in', 'phone': '', 'department': 'EEE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Ms. A Lakshmi', 'designation': 'Assistant Professor', 'email': 'lakshmi.eee@iare.ac.in', 'phone': '', 'department': 'EEE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            
+            # MECH Department (Mechanical Engineering)
+            {'name': 'Dr. P V V Satyanarayana', 'designation': 'Professor & HOD MECH', 'email': 'hod.mech@iare.ac.in', 'phone': '', 'department': 'MECH', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. K Hemachandra Reddy', 'designation': 'Professor', 'email': 'hemachandra@iare.ac.in', 'phone': '', 'department': 'MECH', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Mr. G Mallikarjuna', 'designation': 'Assistant Professor', 'email': 'mallikarjuna@iare.ac.in', 'phone': '', 'department': 'MECH', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            {'name': 'Dr. S Narayana', 'designation': 'Associate Professor', 'email': 'narayana.mech@iare.ac.in', 'phone': '', 'department': 'MECH', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Mr. P Srinivas', 'designation': 'Assistant Professor', 'email': 'srinivas.mech@iare.ac.in', 'phone': '', 'department': 'MECH', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            
+            # CIVIL Department
+            {'name': 'Dr. S Vijaya Kumar', 'designation': 'Professor & HOD CIVIL', 'email': 'hod.civil@iare.ac.in', 'phone': '', 'department': 'CIVIL', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. M Ravi Teja', 'designation': 'Associate Professor', 'email': 'raviteja@iare.ac.in', 'phone': '', 'department': 'CIVIL', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Mr. K Praveen Kumar', 'designation': 'Assistant Professor', 'email': 'praveen.civil@iare.ac.in', 'phone': '', 'department': 'CIVIL', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            
+            # IT Department (Information Technology)
+            {'name': 'Dr. N Srinivasa Rao', 'designation': 'Professor & HOD IT', 'email': 'hod.it@iare.ac.in', 'phone': '', 'department': 'IT', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. R Swathi', 'designation': 'Associate Professor', 'email': 'swathi.it@iare.ac.in', 'phone': '', 'department': 'IT', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Ms. V Mounika', 'designation': 'Assistant Professor', 'email': 'mounika.it@iare.ac.in', 'phone': '', 'department': 'IT', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+            
+            # Aeronautical Engineering
+            {'name': 'Dr. M Srinivasa Rao', 'designation': 'Professor & HOD AERO', 'email': 'hod.aero@iare.ac.in', 'phone': '', 'department': 'AERO', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. K Chandra Sekhara Reddy', 'designation': 'Professor', 'email': 'chandrasekhara@iare.ac.in', 'phone': '', 'department': 'AERO', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            
+            # MBA Department
+            {'name': 'Dr. P Srinivasa Rao', 'designation': 'Professor & HOD MBA', 'email': 'hod.mba@iare.ac.in', 'phone': '', 'department': 'MBA', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. M Bhavani', 'designation': 'Associate Professor', 'email': 'bhavani.mba@iare.ac.in', 'phone': '', 'department': 'MBA', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            
+            # Science & Humanities
+            {'name': 'Dr. K Mallikarjuna Rao', 'designation': 'Professor & HOD S&H', 'email': 'hod.sh@iare.ac.in', 'phone': '', 'department': 'S&H', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. B Srinivasa Rao', 'designation': 'Associate Professor', 'email': 'srinivas.sh@iare.ac.in', 'phone': '', 'department': 'S&H', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Ms. L Anuradha', 'designation': 'Assistant Professor', 'email': 'anuradha.sh@iare.ac.in', 'phone': '', 'department': 'S&H', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
+        ]
         
     def load_intents(self):
         """Load intent patterns and responses"""
@@ -19,6 +144,13 @@ class CampusChatbot:
                     "Hello! I'm your Campus Assistant. How can I help you today?",
                     "Hi there! Welcome to Campus Assistant. What would you like to know?",
                     "Hey! I'm here to help with campus information. What's your question?"
+                ]
+            },
+            'attendance': {
+                'patterns': ['attendance', 'my attendance', 'check attendance', 'attendance percentage', 'show attendance', 'how much attendance', 'attendance status', 'classes attended'],
+                'responses': [
+                    "📅 **Attendance Tracking System**\n\n**Current Semester Academic Days Completed**\n\nThe attendance tracking feature is currently being set up for the next semester.\n\n**What's Coming:**\n• Real-time attendance percentage tracking\n• Subject-wise attendance breakdown\n• Monthly attendance reports\n• Attendance shortage alerts\n• Leave application integration\n\n**This feature will be enabled in the next semester** to help you:\n✅ Monitor your class attendance\n✅ View subject-wise attendance percentages\n✅ Stay informed about attendance requirements\n✅ Avoid attendance shortage issues\n\n**Note:** The current semester's academic days have been completed. Attendance tracking will be available from the start of next semester.\n\n💡 **In the meantime:** Contact your class coordinator or check with your department for current attendance records.",
+                    "📊 **Attendance Information**\n\n**Current Status:** Semester academic days completed\n\n**Upcoming Feature:**\nOur new attendance tracking system will be available from next semester, providing:\n\n🎯 **Real-time Updates:**\n• Daily attendance percentage\n• Subject-wise breakdown\n• Attendance trends and analytics\n\n📈 **Smart Features:**\n• Automatic shortage alerts\n• Attendance prediction\n• Leave management integration\n\n⏰ **Availability:** Next Semester\n\nFor current semester attendance records, please contact your department office or class coordinator.\n\n📧 Contact: attendance@iare.ac.in"
                 ]
             },
             'about_bot': {
@@ -62,7 +194,7 @@ Try asking me something like:
 • "How to apply for hostel?"
 
 I'm here to help! What would you like to know? 😊""",
-                    """🤖 **I'm Your Campus Assistant AI!**
+                    """🤖 **I'm Your IARE Campus Assistant AI!**
 
 Built specifically for IARE to provide 24/7 campus support.
 
@@ -111,23 +243,27 @@ Ask me anything about campus - I'm here to help! 🚀"""
                 ]
             },
             'exam': {
-                'patterns': ['exam', 'examination', 'test', 'semester', 'marks', 'results', 'grade'],
+                'patterns': ['exam', 'examination', 'test', 'semester', 'cia', 'aat', 'internal', 'internals'],
                 'responses': [
-                    "Exam schedule is published 2 weeks in advance. Mid-term: 30%, End-sem: 70%. Results declared within 2 weeks of exams.",
-                    "Check your exam timetable on the student portal. Carry your ID card and hall ticket. No electronic devices allowed."
+                    "**📊 IARE Examination & Marks Structure:**\n\n**Internal Assessment (CIA):**\n• **CIA-1 (Mid-Term 1):** 10 marks\n• **CIA-2 (Mid-Term 2):** 10 marks\n• **AAT (Alternative Assessment Tool):** 5 marks\n• **Total Internal:**  40 marks\n\n**End Semester Exam:** 30 marks\n\n**Total Course Marks:** 100 marks\n\nResults are declared within 2 weeks of exams. Check student portal for detailed marks.",
+                    "**Examination Pattern:**\n\nEach subject evaluation includes:\n✅ CIA-1: 10 marks (Mid-term examination)\n✅ CIA-2: 10 marks (Mid-term examination)\n✅ AAT: 5 marks (Assignments/Quiz/Presentation)\n✅ End Semester: 30 marks\n\nCarry your ID card and hall ticket to exams. No electronic devices allowed. Check exam timetable on student portal 2 weeks in advance."
                 ]
+            },
+            'marks': {
+                'patterns': ['my marks', 'show marks', 'grades', 'my grades', 'score', 'my score', 'results', 'my results', 'mark sheet', 'grade sheet'],
+                'responses': []  # Will be dynamically generated from database
             },
             'library': {
                 'patterns': ['library', 'book', 'books', 'reading', 'study material', 'digital library'],
                 'responses': [
-                    "Library hours: 8 AM - 8 PM. Access to 50,000+ books, e-journals, and digital resources. Use your student ID to issue books.",
+                    "Library hours: 9:30 AM - 4:00 PM. Access to 50,000+ books, e-journals. Use your student ID to issue books.",
                     "Central library offers study halls, digital library, and research facilities. Maximum 5 books for 15 days."
                 ]
             },
             'fee': {
                 'patterns': ['fee', 'fees', 'tuition', 'payment', 'cost', 'expense', 'scholarship'],
                 'responses': [
-                    "Tuition fee: ₹1,20,000/year. Payment in 2 installments. Scholarships available based on merit and need.",
+                    "Tuition fee: ₹1,01,000/year. Scholarships available based on merit and need.",
                     "Fee structure includes tuition, lab fees, library fees. Payment online via student portal. Contact accounts@iare.ac.in"
                 ]
             },
@@ -139,16 +275,13 @@ Ask me anything about campus - I'm here to help! 🚀"""
                 ]
             },
             'faculty': {
-                'patterns': ['faculty', 'professor', 'teacher', 'hod', 'department', 'staff'],
-                'responses': [
-                    "Contact your HOD through department office. Faculty consultation hours: 4-5 PM daily. Email format: name@iare.ac.in",
-                    "Faculty profiles available on college website. For queries, contact respective department offices."
-                ]
+                'patterns': ['faculty', 'professor', 'teacher', 'hod', 'department', 'staff', 'teachers', 'faculties', 'show staff', 'list staff', 'all staff', 'all faculty', 'show faculty', 'list faculty', 'college staff', 'college faculty', 'staff members', 'faculty members', 'teaching staff'],
+                'responses': []  # Will be dynamically generated with staff list
             },
             'timetable': {
                 'patterns': ['timetable', 'schedule', 'class', 'classes', 'timing', 'time table'],
                 'responses': [
-                    "Class timings: 9 AM - 4:30 PM. Check your timetable on student portal or department notice board.",
+                    "Class timings: 9:30 AM - 4:00 PM. Check your timetable on student portal or department notice board.",
                     "Timetable is published at start of semester. Download from portal or check with class representative."
                 ]
             },
@@ -162,14 +295,14 @@ Ask me anything about campus - I'm here to help! 🚀"""
             'wifi': {
                 'patterns': ['wifi', 'internet', 'connection', 'network', 'login'],
                 'responses': [
-                    "WiFi available across campus. Username: Student ID, Password: Default is DOB. Contact IT helpdesk for issues.",
+                    "WiFi available across campus. Username: Student ID. Contact IT helpdesk for issues.",
                     "WiFi SSIDs: IARE-Student, IARE-Faculty. For connection issues, mail: ithelpdesk@iare.ac.in"
                 ]
             },
             'lab': {
                 'patterns': ['lab', 'laboratory', 'computer lab', 'workshop', 'practical'],
                 'responses': [
-                    "Labs open: 9 AM - 5 PM. Specialized labs for CSE, ECE, EEE, MECH. Lab equipment access with supervisor.",
+                    "Labs open: 9:30 AM - 4:00 PM. Specialized labs for CSE, ECE, EEE, MECH. Lab equipment access with supervisor.",
                     "Lab rules: Maintain cleanliness, handle equipment carefully, follow safety protocols. Report damages immediately."
                 ]
             },
@@ -209,6 +342,360 @@ Ask me anything about campus - I'm here to help! 🚀"""
         text = text.lower().strip()
         text = re.sub(r'[^\w\s]', '', text)
         return text
+
+    def extract_name_from_message(self, text):
+        """Extract person name from the user message, handling departments and titles."""
+        # Remove common query phrases
+        t = re.sub(r"(tell me about|about|info on|information|details|who is|what is|profile of|show me|info|profile)", "", text, flags=re.I)
+        
+        # Remove titles
+        t = re.sub(r"\b(professor|prof|dr|doctor|mr|ms|mrs|madam|sir)\b\.?", "", t, flags=re.I)
+        
+        # Remove department references (CSE, ECE, EEE, MECH, etc.) and variations
+        t = re.sub(r"\b(cse|ece|eee|mech|civil|it|mechanical|electrical|electronics|computer science|cs|ec)\b", "", t, flags=re.I)
+        t = re.sub(r"\(.*?\)", "", t)  # Remove anything in parentheses like (cs), (cse)
+        t = re.sub(r"\bof\b", "", t, flags=re.I)  # Remove "of" preposition
+        
+        # Remove common stop words
+        t = re.sub(r"\b(the|is|at|in|for|on|from|about|department|dept)\b", "", t, flags=re.I)
+        
+        # Clean up extra spaces and trim
+        name = " ".join([w.strip() for w in t.split() if w.strip()])
+        return name.strip()
+
+    def fetch_all_staff(self):
+        """Fetch list of all staff/faculty from iare.ac.in website.
+        
+        Returns a list of staff members with their basic info.
+        """
+        base = "https://www.iare.ac.in"
+        staff_list = []
+        
+        try:
+            # Try to find faculty/staff pages
+            resp = requests.get(base, timeout=10)
+            resp.raise_for_status()
+            soup = BeautifulSoup(resp.text, "html.parser")
+            
+            # Collect faculty/staff page links
+            faculty_urls = set()
+            for a in soup.find_all('a', href=True):
+                href = a['href']
+                if href.startswith('/'):
+                    full = base + href
+                elif href.startswith('http'):
+                    full = href
+                else:
+                    continue
+                
+                # Look for faculty, staff, or department pages
+                if any(keyword in href.lower() for keyword in ['faculty', 'staff', 'people', 'department', 'team']):
+                    faculty_urls.add(full)
+            
+            # Scan each faculty page for staff information
+            for url in list(faculty_urls)[:15]:  # Increased to 15 pages for better coverage
+                try:
+                    page_resp = requests.get(url, timeout=8)
+                    if page_resp.status_code != 200:
+                        continue
+                    
+                    page_soup = BeautifulSoup(page_resp.text, 'html.parser')
+                    
+                    # Strategy 1: Look for staff cards with class patterns
+                    for elem in page_soup.find_all(['div', 'section', 'article'], class_=lambda x: x and any(k in str(x).lower() for k in ['faculty', 'staff', 'profile', 'member', 'team', 'card'])):
+                        name_tag = elem.find(['h1', 'h2', 'h3', 'h4', 'h5', 'strong', 'b', 'a'])
+                        if not name_tag:
+                            continue
+                        
+                        name = name_tag.get_text(strip=True)
+                        
+                        # Skip if name is too short or contains common non-name text
+                        if len(name) < 3 or any(skip in name.lower() for skip in ['department', 'faculty list', 'staff list', 'contact us', 'about']):
+                            continue
+                        
+                        text_content = elem.get_text(separator=' ')
+                        
+                        # Extract designation
+                        designation = ''
+                        des_match = re.search(r'(Professor|Assistant Professor|Associate Professor|Head of Department|HOD|Lecturer|Faculty|Dean|Director|Asst\.\s*Professor|Assoc\.\s*Professor)', text_content, re.I)
+                        if des_match:
+                            designation = des_match.group(0)
+                        
+                        # Extract email
+                        email = ''
+                        email_link = elem.find('a', href=lambda h: h and h.startswith('mailto:'))
+                        if email_link:
+                            email = email_link['href'].split(':', 1)[1].split('?')[0]
+                        else:
+                            email_match = re.search(r'[\w\.\-]+@[\w\.-]+\.[a-zA-Z]{2,6}', text_content)
+                            if email_match:
+                                email = email_match.group(0)
+                        
+                        # Extract phone
+                        phone = ''
+                        tel_link = elem.find('a', href=lambda h: h and h.startswith('tel:'))
+                        if tel_link:
+                            phone = tel_link['href'].split(':', 1)[1]
+                        else:
+                            phone_match = re.search(r'(?:\+91[\s-]?)?(?:\d{10}|\d{3}[\s-]\d{3}[\s-]\d{4})', text_content)
+                            if phone_match:
+                                phone = phone_match.group(0)
+                        
+                        # Only add if we have at least name and one other detail
+                        if name and (designation or email):
+                            staff_member = {
+                                'name': name,
+                                'designation': designation,
+                                'email': email,
+                                'phone': phone,
+                                'profile_url': url
+                            }
+                            
+                            # Avoid duplicates
+                            if not any(s['name'].lower() == name.lower() for s in staff_list):
+                                staff_list.append(staff_member)
+                    
+                    # Strategy 2: Look for tables with faculty information
+                    for table in page_soup.find_all('table'):
+                        rows = table.find_all('tr')
+                        for row in rows[1:]:  # Skip header row
+                            cells = row.find_all(['td', 'th'])
+                            if len(cells) >= 2:
+                                name = cells[0].get_text(strip=True)
+                                if len(name) >= 3 and not any(skip in name.lower() for skip in ['name', 'faculty', 'sr', 'no', 's.no']):
+                                    email = ''
+                                    designation = ''
+                                    for cell in cells[1:]:
+                                        cell_text = cell.get_text(strip=True)
+                                        if '@' in cell_text:
+                                            email = cell_text
+                                        elif any(title in cell_text.lower() for title in ['professor', 'lecturer', 'hod', 'dean']):
+                                            designation = cell_text
+                                    
+                                    if name and (designation or email):
+                                        staff_member = {
+                                            'name': name,
+                                            'designation': designation,
+                                            'email': email,
+                                            'phone': '',
+                                            'profile_url': url
+                                        }
+                                        if not any(s['name'].lower() == name.lower() for s in staff_list):
+                                            staff_list.append(staff_member)
+                
+                except Exception as e:
+                    continue
+            
+            # Merge with fallback data
+            # Add fallback staff that aren't already in the scraped list
+            for fallback_staff in self.fallback_staff_data:
+                if not any(s['name'].lower() == fallback_staff['name'].lower() for s in staff_list):
+                    staff_list.append(fallback_staff)
+            
+            # Return merged list (always has at least fallback data)
+            return staff_list
+            
+        except Exception as e:
+            # Return fallback data on error
+            return self.fallback_staff_data
+
+    def fetch_staff_profile(self, name):
+        """Attempt to find staff profile on iare.ac.in and extract contact details.
+
+        Strategy:
+        - First check if we can find them in the full staff list (faster)
+        - Then fetch homepage and collect candidate links that look like faculty/staff/profile pages
+        - Visit each candidate and look for the provided name tokens
+        - Extract name, designation, email, phone and profile URL when found
+        - Handle partial name matches (e.g., "ramadevi" matches "Dr. Ramadevi G")
+        """
+        if not name or len(name) < 2:
+            return None
+
+        # First try to find in the full staff list (faster and more reliable)
+        try:
+            staff_list = self.fetch_all_staff()
+            if staff_list and len(staff_list) > 0:  # Check if list is not empty
+                name_lower = name.lower()
+                name_tokens = [t.lower() for t in name.split() if len(t) > 1]
+                
+                # Look for matches
+                for staff in staff_list:
+                    staff_name_lower = staff['name'].lower()
+                    
+                    # Exact match
+                    if name_lower in staff_name_lower:
+                        return staff
+                    
+                    # All tokens present in staff name
+                    if all(tok in staff_name_lower for tok in name_tokens):
+                        return staff
+                    
+                    # Partial match on last name or first name
+                    staff_name_parts = staff_name_lower.split()
+                    for token in name_tokens:
+                        if any(part.startswith(token) or token in part for part in staff_name_parts):
+                            # Verify it's a strong match
+                            if len(token) >= 4:  # Only match if token is substantial
+                                return staff
+        except Exception as e:
+            print(f"Staff list lookup failed: {e}")  # Debug logging
+            pass  # Continue with web scraping if staff list fails
+
+        base = "https://www.iare.ac.in"
+        try:
+            resp = requests.get(base, timeout=8)
+            resp.raise_for_status()
+        except Exception:
+            return None
+
+        soup = BeautifulSoup(resp.text, "html.parser")
+        links = set()
+        # gather candidate links from homepage
+        for a in soup.find_all('a', href=True):
+            href = a['href']
+            if href.startswith('/'):
+                full = base + href
+            elif href.startswith('http'):
+                full = href
+            else:
+                continue
+
+            if any(k in href.lower() for k in ['faculty', 'staff', 'profile', 'people', 'department', 'cse', 'ece', 'eee']):
+                links.add(full)
+
+        # always include homepage as fallback
+        links.add(base)
+
+        name_tokens = [t.lower() for t in name.split() if len(t) > 1]
+
+        for url in links:
+            try:
+                r = requests.get(url, timeout=8)
+                if r.status_code != 200:
+                    continue
+                page = BeautifulSoup(r.text, 'html.parser')
+                page_text = page.get_text(separator=' ').lower()
+
+                # More flexible check: at least one substantial token must appear
+                if not any(tok in page_text for tok in name_tokens if len(tok) >= 3):
+                    continue
+
+                # try to find a heading or element that contains the name
+                candidate = None
+                best_match_score = 0
+                
+                for tag in page.find_all(['h1', 'h2', 'h3', 'h4', 'h5', 'div', 'p', 'span', 'strong']):
+                    t = tag.get_text(separator=' ').strip().lower()
+                    
+                    # Count how many tokens match
+                    match_count = sum(1 for tok in name_tokens if tok in t)
+                    
+                    # Check if this is a better match
+                    if match_count > best_match_score and match_count > 0:
+                        # Make sure it's likely a person's name (not too long, contains letters)
+                        if len(t.split()) <= 6 and re.search(r'[a-z]', t):
+                            best_match_score = match_count
+                            candidate = tag
+
+                # build profile object
+                profile_name = ' '.join([w.capitalize() for w in name.split()])
+                designation = ''
+                email = ''
+                phone = ''
+
+                if candidate:
+                    # Use the actual name found on the page
+                    actual_name = candidate.get_text(separator=' ').strip()
+                    if actual_name and len(actual_name.split()) <= 6:
+                        profile_name = actual_name
+                    
+                    parent = candidate.parent
+                    # Also check grandparent for more context
+                    if parent and parent.parent:
+                        block_text = parent.parent.get_text(separator=' ')
+                    else:
+                        block_text = parent.get_text(separator=' ') if parent else ''
+                    
+                    # email
+                    m_email = re.search(r'[\w\.\-]+@[\w\.-]+\.[a-zA-Z]{2,6}', block_text)
+                    if m_email:
+                        email = m_email.group(0)
+                    # phone-like patterns
+                    m_phone = re.search(r'(?:\+?\d{1,3}[\s-]?)?(?:\d{2,4}[\s-])?\d{6,12}', block_text)
+                    if m_phone:
+                        phone = m_phone.group(0)
+                    # designation heuristics
+                    m_des = re.search(r'(Professor|Assistant Professor|Associate Professor|Head of Department|HOD|Lecturer|Faculty)', block_text, re.I)
+                    if m_des:
+                        designation = m_des.group(0)
+
+                # fallback: find mailto and tel links near the name
+                if not email:
+                    a_mail = page.find('a', href=lambda h: h and h.startswith('mailto:'))
+                    if a_mail:
+                        email = a_mail['href'].split(':', 1)[1].split('?')[0]
+                if not phone:
+                    a_tel = page.find('a', href=lambda h: h and h.startswith('tel:'))
+                    if a_tel:
+                        phone = a_tel['href'].split(':', 1)[1]
+
+                profile = {
+                    'name': profile_name,
+                    'designation': designation,
+                    'email': email,
+                    'phone': phone,
+                    'profile_url': url
+                }
+
+                # At least return email or designation to consider it a match
+                if profile['email'] or profile['designation']:
+                    return profile
+
+            except Exception:
+                continue
+
+        return None
+    
+    def get_student_marks(self, user_id='23951A62B0'):
+        """Retrieve and format student marks from database"""
+        try:
+            conn = sqlite3.connect('backend/campus_assistant.db')
+            cursor = conn.cursor()
+            
+            cursor.execute('''
+                SELECT subject_code, subject_name, assignment1, assignment2, 
+                       quiz1, quiz2, mid1, mid2, total
+                FROM student_marks
+                WHERE user_id = ?
+                ORDER BY subject_code
+            ''', (user_id,))
+            
+            marks = cursor.fetchall()
+            conn.close()
+            
+            if not marks:
+                return "No marks data available. Please check with your faculty or admin."
+            
+            # Format the response
+            response = "📊 **Your Academic Performance:**\n\n"
+            
+            for idx, mark in enumerate(marks, 1):
+                subject_code, subject_name, a1, a2, q1, q2, m1, m2, total = mark
+                
+                response += f"**{idx}. {subject_name}** ({subject_code})\n"
+                response += f"   • Assignment 1: {a1} | Assignment 2: {a2}\n"
+                response += f"   • Quiz 1: {q1} | Quiz 2: {q2}\n"
+                response += f"   • Mid-1: {m1} | Mid-2: {m2}\n"
+                response += f"   • **Total Internal: {total}/40**\n\n"
+            
+            response += "\n📌 **Note:** End semester exam (30 marks) will be added after semester completion."
+            
+            return response
+            
+        except Exception as e:
+            print(f"Error fetching marks: {e}")
+            return "Unable to retrieve marks at this time. Please contact the admin office."
     
     def calculate_similarity(self, text1, text2):
         """Calculate similarity between two strings"""
@@ -217,6 +704,25 @@ Ask me anything about campus - I'm here to help! 🚀"""
     def detect_intent(self, user_message):
         """Detect user intent from message"""
         preprocessed = self.preprocess_text(user_message)
+        
+        # Special handling for person-related queries
+        # Check if asking about a person (faculty/staff)
+        person_query_patterns = [
+            r'\bwho\s+is\b',
+            r'\btell\s+me\s+about\b',
+            r'\binfo\s+about\b',
+            r'\bprofile\s+of\b',
+            r'\bdetails\s+of\b'
+        ]
+        has_person_query = any(re.search(pattern, user_message, re.I) for pattern in person_query_patterns)
+        
+        # Check for titles or department mentions (indicates person query)
+        has_title = re.search(r'\b(prof|professor|dr|doctor|mr|ms|mrs|madam|sir)\b', user_message, re.I)
+        has_department = re.search(r'\b(cse|ece|eee|mech|civil|it|cs|ec|department|dept)\b', user_message, re.I)
+        
+        # If it's a person query, force faculty intent
+        if has_person_query or (has_title and has_department):
+            return 'faculty', 0.85
         
         best_match = None
         best_score = 0.0
@@ -257,13 +763,15 @@ Ask me anything about campus - I'm here to help! 🚀"""
         response = ""
         suggestions = []
         
-        if confidence < 0.3:
+        # Handle None intent or very low confidence
+        if not intent or confidence < 0.3:
             # Low confidence - provide default response
             response = "I'm not sure I understood that correctly. Could you please rephrase? You can ask me about:\n\n"
             response += "• Admissions & Applications\n• Placements & Careers\n• Hostel & Accommodation\n"
-            response += "• Exams & Results\n• Library & Resources\n• Events & Activities\n• Fees & Scholarships"
+            response += "• Exams & Results\n• Library & Resources\n• Events & Activities\n• Fees & Scholarships\n"
+            response += "• Faculty & Staff Information"
             
-            suggestions = ['Admission process', 'Placement statistics', 'Hostel facilities', 'Library hours']
+            suggestions = ['Admission process', 'Placement statistics', 'Show all staff', 'Library hours']
         
         elif intent == 'knowledge_base':
             # Match from knowledge base
@@ -292,7 +800,179 @@ Ask me anything about campus - I'm here to help! 🚀"""
         
         else:
             # Intent matched - get response
-            if intent in self.intents:
+            # Special handling for faculty intent
+            if intent == 'faculty':
+                # Check if user is asking about a specific person
+                person_title_re = re.search(r"\b(prof|professor|dr|doctor|mr|ms|mrs|madam|sir)\b", user_message, re.I)
+                who_is_pattern = re.search(r"\b(who is|tell me about|info about|details of|profile of)\b", user_message, re.I)
+                name_guess = self.extract_name_from_message(user_message)
+                
+                # Determine if this is a specific person query
+                is_specific_person = False
+                if name_guess and len(name_guess) >= 3:  # At least 3 chars for a name
+                    # It's specific if:
+                    # 1. Has a title (Prof, Dr, etc.)
+                    # 2. Has "who is" or similar pattern
+                    # 3. Name has at least one word that's not too generic
+                    name_words = name_guess.split()
+                    has_substantial_name = any(len(w) >= 4 for w in name_words)
+                    
+                    if person_title_re or who_is_pattern or has_substantial_name:
+                        is_specific_person = True
+                
+                # If specific name mentioned, fetch individual profile
+                if is_specific_person:
+                    profile = self.fetch_staff_profile(name_guess)
+                    if profile:
+                        response = f"👤 **{profile['name']}**\n\n"
+                        
+                        # Basic Information
+                        if profile.get('faculty_id'):
+                            response += f"**Faculty ID:** {profile['faculty_id']}\n\n"
+                        
+                        if profile.get('designation'):
+                            response += f"**Designation:** {profile['designation']}\n\n"
+                        
+                        if profile.get('department'):
+                            response += f"**Department:** {profile['department']}\n\n"
+                        
+                        # Contact Details
+                        if profile.get('email'):
+                            response += f"**Email ID:** {profile['email']}\n\n"
+                        
+                        if profile.get('phone') and profile['phone']:
+                            response += f"**Phone:** {profile['phone']}\n\n"
+                        
+                        # Experience
+                        if profile.get('experience'):
+                            response += f"**Total Experience:** {profile['experience']}\n\n"
+                        
+                        if profile.get('experience_iare'):
+                            response += f"**Experience at IARE:** {profile['experience_iare']}\n\n"
+                        
+                        if profile.get('employment_status'):
+                            response += f"**Employment Status:** {profile['employment_status']}\n\n"
+                        
+                        # Personal Details
+                        if profile.get('dob'):
+                            response += f"**Date of Birth:** {profile['dob']}\n\n"
+                        
+                        # Academic IDs
+                        if profile.get('jntuh_id'):
+                            response += f"**JNTUH ID:** {profile['jntuh_id']}\n\n"
+                        
+                        if profile.get('aicte_id'):
+                            response += f"**AICTE Faculty ID:** {profile['aicte_id']}\n\n"
+                        
+                        # Educational Qualifications
+                        if profile.get('ug_degree'):
+                            response += f"**Undergraduate Degree:** {profile['ug_degree']}\n\n"
+                        
+                        if profile.get('pg_degree'):
+                            response += f"**Postgraduate Degree:** {profile['pg_degree']}\n\n"
+                        
+                        if profile.get('phd_degree'):
+                            response += f"**Ph.D Degree:** {profile['phd_degree']}\n\n"
+                        
+                        if profile.get('qualification') and not profile.get('phd_degree'):
+                            response += f"**Qualification:** {profile['qualification']}\n\n"
+                        
+                        # Specialization
+                        if profile.get('specialization'):
+                            response += f"**Areas of Specialization:** {profile['specialization']}\n\n"
+                        
+                        # Links
+                        if profile.get('vidwan_link'):
+                            response += f"**Academic Identity:** [View Vidwan Profile]({profile['vidwan_link']})\n\n"
+                        
+                        if profile.get('profile_url'):
+                            response += f"**Profile Page:** [Click here to view]({profile['profile_url']})\n\n"
+                        
+                        suggestions = ['Show all staff', 'Department contacts', 'More faculty info']
+                        intent = 'faculty_profile'
+                        confidence = 0.95
+                        return {
+                            'response': response.strip(),
+                            'intent': intent,
+                            'confidence': round(confidence, 2),
+                            'suggestions': suggestions
+                        }
+                    else:
+                        # Name extraction worked but profile not found
+                        response = f"I couldn't find detailed information about '{name_guess}' in the faculty directory. This could be because:\n\n"
+                        response += "• The name spelling might be different\n"
+                        response += "• They might not have a public profile page\n"
+                        response += "• The information isn't available on the website\n\n"
+                        response += "💡 **Try:**\n"
+                        response += "• Using their full name\n"
+                        response += "• Checking the full staff list (type 'show all staff')\n"
+                        response += "• Contacting the department office directly"
+                        suggestions = ['Show all staff', 'Department contacts']
+                        return {
+                            'response': response,
+                            'intent': 'faculty_not_found',
+                            'confidence': 0.8,
+                            'suggestions': suggestions
+                        }
+                
+                # General staff request - ALWAYS show all staff for faculty intent
+                staff_list = self.fetch_all_staff()
+                
+                # Debug: print staff list status
+                print(f"Staff list fetched: {len(staff_list) if staff_list else 0} members")
+                
+                if staff_list and len(staff_list) > 0:
+                    response = "👥 **IARE Faculty & Staff Directory**\n\nComplete faculty listing with all available details:\n\n"
+                    for i, staff in enumerate(staff_list, 1):  # Show ALL staff members
+                        response += f"**{i}. {staff['name']}**\n"
+                        if staff.get('designation'):
+                            response += f"   • **Designation:** {staff['designation']}\n"
+                        if staff.get('department'):
+                            response += f"   • **Department:** {staff['department']}\n"
+                        if staff.get('email'):
+                            response += f"   • **Email:** {staff['email']}\n"
+                        if staff.get('phone') and staff['phone']:
+                            response += f"   • **Phone:** {staff['phone']}\n"
+                        if staff.get('profile_url'):
+                            response += f"   • **Profile:** [View Profile]({staff['profile_url']})\n"
+                        response += "\n"
+                    
+                    response += f"\n**Total Faculty Members:** {len(staff_list)}\n"
+                    response += f"\n💡 **Tip:** For specific faculty details, ask like:\n• \"Tell me about Prof. [Name]\"\n• \"Who is Dr. [Name]?\"\n• \"Show me CSE faculty\""
+                    suggestions = ['Department contacts', 'HOD info', 'Consultation hours']
+                    confidence = 0.95
+                    return {
+                        'response': response,
+                        'intent': 'faculty_list',
+                        'confidence': round(confidence, 2),
+                        'suggestions': suggestions
+                    }
+                else:
+                    # Fallback if scraping fails or returns empty
+                    response = "I'm currently unable to fetch the complete faculty list from the IARE website. This might be due to:\n\n"
+                    response += "• Network connectivity issues\n"
+                    response += "• Website structure changes\n"
+                    response += "• Temporary server unavailability\n\n"
+                    response += "**Please try:**\n"
+                    response += "• Asking about a specific faculty member by name (e.g., 'who is Prof. [Name]')\n"
+                    response += "• Visiting https://www.iare.ac.in/departments directly\n"
+                    response += "• Trying again in a moment\n\n"
+                    response += "**Contact Information:**\n"
+                    response += "📧 info@iare.ac.in\n"
+                    response += "📞 040-2345678\n\n"
+                    response += "For department-specific contacts:\n"
+                    response += "• CSE: cse@iare.ac.in\n"
+                    response += "• ECE: ece@iare.ac.in\n"
+                    response += "• EEE: eee@iare.ac.in\n"
+                    response += "• MECH: mech@iare.ac.in"
+                    suggestions = ['Try again', 'Department contacts', 'Admission info']
+            
+            elif intent == 'marks':
+                # Handle marks/grades request
+                response = self.get_student_marks()
+                suggestions = ['Exam pattern', 'Library hours', 'Faculty info']
+            
+            elif intent in self.intents:
                 responses = self.intents[intent]['responses']
                 response = random.choice(responses)
                 
