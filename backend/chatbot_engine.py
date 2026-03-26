@@ -554,29 +554,31 @@ Ask me anything about campus - I'm here to help! 🚀"""
                 ]
             },
             'internal_marks': {
-                'patterns': ['mid marks', 'internal marks', 'cia marks', 'mid term marks', 'cia', 'mid 1', 'mid 2', 'internal', 'internals', 'aat marks', 'current marks', 'mid exam marks', 'cia 1', 'cia 2'],
+                'patterns': ['mid marks', 'internal marks', 'cia marks', 'mid term marks', 'cia', 'mid 1', 'mid 2', 'mid', 'internal', 'internals', 'aat marks', 'current marks', 'mid exam marks', 'cia 1', 'cia 2', 'cie marks', 'cie'],
                 'responses': [
                     """📝 **Mid / Internal Marks — Academic Year 2025-26 (Current Semester)**\n\n"""
                     """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"""
-                    """| S.No | Code | Subject | CIA-1 (10) | CIA-2 (10) | AAT (5) | Total |\n"""
-                    """| 1 | ACSD31 | Theory of Computation | 5 | 5 | 5 | **15** |\n"""
-                    """| 2 | ACCD10 | Penetration Testing and Cyber Operations | 5 | — | — | **5** |\n"""
-                    """| 3 | ACSD25 | Software Project Management | 8 | — | — | **8** |\n"""
-                    """| 4 | ACAD09 | Cyber Physical Systems | 5 | 5 | — | **10** |\n"""
-                    """| 5 | AITD18 | Computer Graphics and Multimedia Systems | 4 | 5 | — | **9** |\n\n"""
+                    """| S.No | Code | Subject | CIE-I (10M) | AAT:I-I (5M) | AAT:I-II (5M) | CIE-II (10M) | AAT:II-I (5M) | AAT:II-II (5M) | Total (40M) |\n"""
+                    """| 1 | ACSD31 | Theory of Computation | 5 | — | 5 | — | 5 | — | **15** |\n"""
+                    """| 2 | ACCD10 | Penetration Testing and Cyber Operations | 5 | — | — | — | — | — | **5** |\n"""
+                    """| 3 | ACSD25 | Software Project Management | 8 | — | — | — | — | — | **8** |\n"""
+                    """| 4 | ACAD09 | Cyber Physical Systems | 5 | — | 5 | — | — | — | **10** |\n"""
+                    """| 5 | AITD18 | Computer Graphics and Multimedia Systems | 4 | — | 5 | — | — | — | **9** |\n\n"""
                     """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"""
                     """📊 **Marks Structure (Total Internal: 40 marks):**\n"""
-                    """• **CIA-1 (Mid-Term 1):** 10 marks\n"""
-                    """• **CIA-2 (Mid-Term 2):** 10 marks\n"""
-                    """• **AAT (Alternative Assessment Tool):** 5 marks\n"""
-                    """• **Assignments:** 15 marks\n"""
+                    """• **CIE-I (Mid-Term 1):** 10 marks\n"""
+                    """• **AAT:I-I:** 5 marks\n"""
+                    """• **AAT:I-II:** 5 marks\n"""
+                    """• **CIE-II (Mid-Term 2):** 10 marks\n"""
+                    """• **AAT:II-I:** 5 marks\n"""
+                    """• **AAT:II-II:** 5 marks\n"""
                     """• **Total Internal:** 40 marks\n\n"""
                     """⚠️ **Status:**\n"""
-                    """• ✅ Theory of Computation — All assessments completed (15/25)\n"""
-                    """• 🟡 Cyber Physical Systems — AAT pending (10/20)\n"""
-                    """• 🟡 Computer Graphics — AAT pending (9/20)\n"""
-                    """• 🟠 Penetration Testing — CIA-2 & AAT pending (5/10)\n"""
-                    """• 🟠 Software Project Management — CIA-2 & AAT pending (8/10)\n\n"""
+                    """• Theory of Computation — CIE-I + AAT:I-II + AAT:II-I done (15/40)\n"""
+                    """• Cyber Physical Systems — CIE-I + AAT:I-II done (10/40)\n"""
+                    """• Computer Graphics — CIE-I + AAT:I-II done (9/40)\n"""
+                    """• Penetration Testing — Only CIE-I done (5/40)\n"""
+                    """• Software Project Management — Only CIE-I done (8/40)\n\n"""
                     """💡 **Note:** '—' indicates marks not yet released.\n"""
                     """📧 For queries, contact your subject faculty."""
                 ]
@@ -1165,6 +1167,16 @@ Ask me anything about campus - I'm here to help! 🚀"""
         if has_person_query or (has_title and has_department) or has_faculty_id or (has_faculty_reference and (has_title or has_profile_text_block)) or (has_faculty_reference and has_department):
             return 'faculty', 0.85
         
+        # Force timetable intent for schedule/timing/class queries (prevent knowledge base override)
+        timetable_keywords = re.search(r'\b(timetable|time\s*table|class\s*schedule|weekly\s*schedule|today\s*classes|tomorrow\s*classes|class\s*timing|college\s*timing|period|my\s*schedule|my\s*classes|show\s*schedule)\b', user_message, re.I)
+        if timetable_keywords:
+            return 'timetable', 0.90
+        
+        # Force internal_marks intent for mid/internal/cia queries (prevent knowledge base override)
+        mid_keywords = re.search(r'\b(mid\s*marks|internal\s*marks|cia\s*marks|mid\s*term|cie\s*marks|cie|cia|mid\s*1|mid\s*2|aat\s*marks|internal|internals|mid\s*exam|current\s*marks|mid)\b', user_message, re.I)
+        if mid_keywords:
+            return 'internal_marks', 0.90
+        
         best_match = None
         best_score = 0.0
         
@@ -1508,9 +1520,10 @@ Ask me anything about campus - I'm here to help! 🚀"""
                     suggestions = ['Try again', 'CSE faculty', 'ECE faculty']
             
             elif intent == 'marks':
-                # Handle marks/grades request
-                response = self.get_student_marks(user_id=user_id or '23951A62B0')
-                suggestions = ['Exam pattern', 'Library hours', 'Faculty info']
+                # Handle marks/grades/results request
+                responses = self.intents[intent]['responses']
+                response = random.choice(responses) if responses else self.get_student_marks(user_id=user_id or '23951A62B0')
+                suggestions = ['Exam schedule', 'Attendance', 'Timetable']
             
             elif intent in self.intents:
                 responses = self.intents[intent]['responses']
