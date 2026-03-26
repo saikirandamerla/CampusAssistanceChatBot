@@ -45,6 +45,50 @@ class CampusChatbot:
                 'specialization': 'Applied Electronics, Ad hoc Wireless Networks',
                 'vidwan_link': 'https://iare.irins.org/profile/284097'
             },
+            {
+                'name': 'Ms. Sahana Susheela',
+                'designation': 'Assistant Professor',
+                'email': 'sahanasusheela@iare.ac.in',
+                'phone': '',
+                'department': 'CSE Cyber Security',
+                'profile_url': 'https://www.iare.ac.in',
+                'faculty_id': 'IARE11104',
+                'experience': '2 Years, 6 Months',
+                'experience_iare': '2 Years, 6 Months',
+                'dob': 'Tuesday, July 23, 1996',
+                'employment_status': 'Full Time',
+                'jntuh_id': '0531-231013-094106',
+                'aicte_id': '1-43710283454',
+                'ug_degree': 'Visvesvaraya Technological University, Belgum, Karnataka, 2018',
+                'pg_degree': 'Visvesvaraya Technological University, Belgum, Karnataka, 2022',
+                'phd_degree': '-',
+                'qualification': 'M.Tech',
+                'specialization': 'Data Mining',
+                'vidwan_link': 'https://iare.irins.org/profile/446996',
+                'youtube_link': 'https://www.youtube.com/channel/UCrN2YGajq0ITaokeOn2LEpQ'
+            },
+            {
+                'name': 'Dr. Mahammad Rafi D',
+                'designation': 'Associate Professor',
+                'email': 'dr.mahammad@iare.ac.in',
+                'phone': '',
+                'department': 'CSE Cyber Security',
+                'profile_url': 'https://www.iare.ac.in',
+                'faculty_id': 'IARE11118',
+                'experience': '17 Years, 2 Months',
+                'experience_iare': '2 Years, 3 Months',
+                'dob': 'Monday, July 7, 1980',
+                'employment_status': 'Full Time',
+                'jntuh_id': '9729-150414-164535',
+                'aicte_id': '1-43710283496',
+                'ug_degree': 'Jawaharlal Nehru Technological University, Hyderabad, TS, 2005',
+                'pg_degree': 'Jawaharlal Nehru Technological University, Hyderabad, TS, 2008',
+                'phd_degree': 'Veltech (Deemed to be University), Chennai, Tamil Nadu, 2020',
+                'qualification': 'Ph.D',
+                'specialization': 'Data Mining',
+                'vidwan_link': 'https://iare.irins.org/profile/464888/MjE3NTM4',
+                'youtube_link': 'https://www.youtube.com/playlist?list=PLzkMouYverAL6Oxhx10g_ctFCrM5tlcPj'
+            },
             {'name': 'Dr. B Padmaja Rani', 'designation': 'Professor', 'email': 'padmaja@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
             {'name': 'Dr. S Sreenatha Reddy', 'designation': 'Professor', 'email': 'sreenatha@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
             {'name': 'Dr. D Haritha', 'designation': 'Associate Professor', 'email': 'haritha@iare.ac.in', 'phone': '', 'department': 'CSE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
@@ -63,7 +107,7 @@ class CampusChatbot:
             {'name': 'Ms. K Madhavi', 'designation': 'Assistant Professor', 'email': 'madhavi.aiml@iare.ac.in', 'phone': '', 'department': 'CSE-AIML', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
             
             # CSE - Data Science
-            {'name': 'Dr. K Rajendra Prasad', 'designation': 'Professor & HOD CSE (DS)', 'email': 'hod.ds@iare.ac.in', 'phone': '', 'department': 'CSE-DS', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. K Rajendra Prasad', 'designation': 'Professor & HOD CSE (DS) and (CS)', 'email': 'hod.ds@iare.ac.in', 'phone': '', 'department': 'CSE-DS', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
             {
                 'name': 'Dr. K Rajendra Prasad',
                 'designation': 'Professor & Head',
@@ -130,6 +174,28 @@ class CampusChatbot:
                 'specialization': 'Computer Networks',
                 'vidwan_link': 'https://iare.irins.org/profile/474144/MjE3NTM4'
             },
+            {
+                'name': 'Ms. P Aswani',
+                'designation': 'Assistant Professor',
+                'email': 'p.aswani@iare.ac.in',
+                'phone': '',
+                'department': 'CSE Data Science',
+                'profile_url': 'https://www.iare.ac.in',
+                'faculty_id': 'IARE11069',
+                'experience': '8 Years, 8 Months',
+                'experience_iare': '2 Years, 9 Months',
+                'dob': 'Sunday, March 8, 1987',
+                'employment_status': 'Full Time',
+                'jntuh_id': '1649-150413-151727',
+                'aicte_id': '1-26477590291',
+                'ug_degree': 'Jawaharlal Nehru Technological University, Hyderabad, TS, 2008',
+                'pg_degree': 'Jawaharlal Nehru Technological University, Hyderabad, TS, 2012',
+                'phd_degree': '-',
+                'qualification': 'M.Tech',
+                'specialization': 'Software Engineering',
+                'vidwan_link': 'https://iare.irins.org/profile/393990',
+                'youtube_link': 'https://www.youtube.com/channel/UCrN2YGajq0ITaokeOn2LEpQ'
+            },
             
             # ECE Department (Electronics & Communication Engineering)
             {'name': 'Dr. M Madhavi Latha', 'designation': 'Professor & HOD ECE', 'email': 'hod.ece@iare.ac.in', 'phone': '', 'department': 'ECE', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
@@ -191,10 +257,43 @@ class CampusChatbot:
                 ]
             },
             'attendance': {
-                'patterns': ['attendance', 'my attendance', 'check attendance', 'attendance percentage', 'show attendance', 'how much attendance', 'attendance status', 'classes attended'],
+                'patterns': ['attendance', 'my attendance', 'check attendance', 'attendance percentage', 'show attendance', 'how much attendance', 'attendance status', 'classes attended', 'attendance report'],
                 'responses': [
-                    "📅 **Attendance Tracking System**\n\n**Current Semester Academic Days Completed**\n\nThe attendance tracking feature is currently being set up for the next semester.\n\n**What's Coming:**\n• Real-time attendance percentage tracking\n• Subject-wise attendance breakdown\n• Monthly attendance reports\n• Attendance shortage alerts\n• Leave application integration\n\n**This feature will be enabled in the next semester** to help you:\n✅ Monitor your class attendance\n✅ View subject-wise attendance percentages\n✅ Stay informed about attendance requirements\n✅ Avoid attendance shortage issues\n\n**Note:** The current semester's academic days have been completed. Attendance tracking will be available from the start of next semester.\n\n💡 **In the meantime:** Contact your class coordinator or check with your department for current attendance records.",
-                    "📊 **Attendance Information**\n\n**Current Status:** Semester academic days completed\n\n**Upcoming Feature:**\nOur new attendance tracking system will be available from next semester, providing:\n\n🎯 **Real-time Updates:**\n• Daily attendance percentage\n• Subject-wise breakdown\n• Attendance trends and analytics\n\n📈 **Smart Features:**\n• Automatic shortage alerts\n• Attendance prediction\n• Leave management integration\n\n⏰ **Availability:** Next Semester\n\nFor current semester attendance records, please contact your department office or class coordinator.\n\n📧 Contact: attendance@iare.ac.in"
+                    """📊 **Your Attendance Report — Current Semester**\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"""
+                    """**📚 Theory Subjects:**\n\n"""
+                    """**1. Theory of Computation** (ACSD31) — CORE\n"""
+                    """   • Conducted: 68 | Attended: 59 | **Attendance: 86.76%** ✅ Satisfactory\n\n"""
+                    """**2. Penetration Testing and Cyber Operations** (ACCD10) — CORE\n"""
+                    """   • Conducted: 68 | Attended: 63 | **Attendance: 92.65%** ✅ Satisfactory\n\n"""
+                    """**3. Software Project Management** (ACSD25) — PE-II\n"""
+                    """   • Conducted: 55 | Attended: 50 | **Attendance: 90.91%** ✅ Satisfactory\n\n"""
+                    """**4. Cyber Physical Systems** (ACAD09) — PE-III\n"""
+                    """   • Conducted: 52 | Attended: 46 | **Attendance: 88.46%** ✅ Satisfactory\n\n"""
+                    """**5. Computer Graphics and Multimedia Systems** (AITD18) — OE-I\n"""
+                    """   • Conducted: 48 | Attended: 42 | **Attendance: 87.50%** ✅ Satisfactory\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"""
+                    """**🔬 Laboratory Subjects:**\n\n"""
+                    """**6. Computer System Internals and Linux Laboratory** (ACSD41) — CORE\n"""
+                    """   • Conducted: 43 | Attended: 22 | **Attendance: 51.16%** 🔴 Shortage\n\n"""
+                    """**7. Penetration Testing and Cyber Operations Laboratory** (ACCD18) — CORE\n"""
+                    """   • Conducted: 38 | Attended: 38 | **Attendance: 100%** ✅ Satisfactory\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"""
+                    """**🛠️ Skill Subjects:**\n\n"""
+                    """**8. AI Specialist** (ACSD44) — SKILL\n"""
+                    """   • Conducted: 39 | Attended: 27 | **Attendance: 69.23%** 🟡 Condonation\n\n"""
+                    """**9. Engineering Development Project** (ACSD45) — SKILL\n"""
+                    """   • Conducted: 50 | Attended: 35 | **Attendance: 70.00%** 🟡 Condonation\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"""
+                    """📈 **Overall Attendance Summary:**\n"""
+                    """• **Total Classes Conducted:** 461\n"""
+                    """• **Total Classes Attended:** 382\n"""
+                    """• **Overall Attendance: 82.86%**\n\n"""
+                    """⚠️ **Alerts:**\n"""
+                    """• 🔴 **Shortage** in Computer System Internals and Linux Lab (51.16%) — Immediate attention needed!\n"""
+                    """• 🟡 **Condonation** in AI Specialist (69.23%) and Engineering Development Project (70%)\n\n"""
+                    """💡 **Note:** Minimum 75% attendance is required to be eligible for end semester exams.\n"""
+                    """📧 For attendance queries, contact your class coordinator."""
                 ]
             },
             'about_bot': {
@@ -287,15 +386,195 @@ Ask me anything about campus - I'm here to help! 🚀"""
                 ]
             },
             'exam': {
-                'patterns': ['exam', 'examination', 'test', 'semester', 'cia', 'aat', 'internal', 'internals', 'when is exam', 'exam schedule', 'exam date', 'exam timing', 'upcoming exam'],
+                'patterns': ['exam', 'examination', 'test', 'when is exam', 'exam schedule', 'exam date', 'exam timing', 'upcoming exam', 'end sem', 'end semester'],
                 'responses': [
-                    "📅 **Examination Status**\n\n**There are no exams scheduled at this time.**\n\nIf any exams are scheduled in the future, I will inform you immediately.\n\n**📊 IARE Examination & Marks Structure:**\n\n**Internal Assessment (CIA):**\n• **CIA-1 (Mid-Term 1):** 10 marks\n• **CIA-2 (Mid-Term 2):** 10 marks\n• **AAT (Alternative Assessment Tool):** 5 marks\n• **Total Internal:** 40 marks\n\n**End Semester Exam:** 60 marks\n\n**Total Course Marks:** 100 marks\n\n💡 **Stay Updated:** Follow your department notice board and student portal for exam announcements.",
-                    "📢 **Exam Information**\n\n**Currently, there are no exams scheduled.**\n\nWhen exams are announced, I will inform you with:\n✅ Exam dates and timings\n✅ Exam schedule/timetable\n✅ Hall ticket information\n✅ Important instructions\n\n**General Examination Pattern:**\n• CIA-1: 10 marks (Mid-term examination)\n• CIA-2: 10 marks (Mid-term examination)\n• AAT: 5 marks (Assignments/Quiz/Presentation)\n• End Semester: 60 marks\n\n**Important Reminders:**\n• Always carry your ID card and hall ticket to exams\n• No electronic devices allowed\n• Check student portal regularly for updates\n\n📧 For queries, contact your department office."
+                    """📅 **Upcoming End Semester Examinations — BT23 Regulations**\n\n"""
+                    """⏰ **Timings:**\n"""
+                    """• **FN (Forenoon):** 10:15 AM to 12:15 PM\n"""
+                    """• **AN (Afternoon):** 02:00 PM to 04:00 PM\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"""
+                    """📌 **31-Mar-2026 (Tuesday)**\n\n"""
+                    """**🌅 FN Session (10:15 AM – 12:15 PM):**\n"""
+                    """| Code | Subject | Branch |\n"""
+                    """| AMTD09 | Waste to Energy Conversion Techniques | AE, EEE |\n"""
+                    """| AITD31 | E-Commerce | CSE, CSE(AI&ML), IT |\n"""
+                    """| ACAD38 | Deep Learning Paradigms for Computer Vision | CSE(CS), CSE(DS) |\n"""
+                    """| AFED63 | Electrical Vehicle | ECE |\n"""
+                    """| AAED25 | Computational Aerodynamics and Turbulence Modeling | AE |\n\n"""
+                    """**🌇 AN Session (02:00 PM – 04:00 PM):**\n"""
+                    """| Code | Subject | Branch |\n"""
+                    """| ACSD31 | Theory of Computation | CSE, CSE(CS), IT |\n"""
+                    """| ACDD11 | Cloud Computing | CSE(AI&ML) |\n"""
+                    """| AITD04 | Computer Networks | CSE(DS) |\n"""
+                    """| AECD90 | VLSI Design | ECE |\n"""
+                    """| AMDD30 | Heat Transfer | ME |\n"""
+                    """| AEED36 | Sustainable Energy Systems | EEE |\n"""
+                    """| ACED25 | Design of Steel Structures | CE |\n"""
+                    """| AAED26 | Finite Element Methods | AE |\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"""
+                    """📌 **01-Apr-2026 (Wednesday)**\n\n"""
+                    """**🌅 FN Session (10:15 AM – 12:15 PM):**\n"""
+                    """| Code | Subject | Branch |\n"""
+                    """| ACSD32 | Neural Computing and Deep Learning | CSE, IT |\n"""
+                    """| ACDD06 | Data Mining and Warehousing | CSE(AI&ML) |\n"""
+                    """| ACAD06 | Machine Learning Algorithms | CSE(DS) |\n"""
+                    """| ACCD10 | Penetration Testing and Cyber Operations | CSE(CS) |\n"""
+                    """| AECD31 | Digital Signal and Image Processing | ECE |\n"""
+                    """| AMED11 | Computational Fluid Dynamics for ME Applications | ME |\n"""
+                    """| AEED25 | Power System Analysis | EEE |\n"""
+                    """| ACED26 | Foundation Engineering | CE |\n"""
+                    """| AAED27 | Aircraft Systems and Control | AE |\n\n"""
+                    """**🌇 AN Session (02:00 PM – 04:00 PM):**\n"""
+                    """| Code | Subject | Branch |\n"""
+                    """| AITD22 | Software Testing Methodologies | CSE |\n"""
+                    """| ACCD05 | Computer Vision | CSE(AI&ML) |\n"""
+                    """| AITD18 | Computer Graphics and Multimedia Systems | CSE(CS), CSE(DS) |\n"""
+                    """| ACSD39 | Cyber Laws and Security | IT |\n"""
+                    """| AECD34 | Digital Design Through VHDL | ECE |\n"""
+                    """| AMED13 | Engineering Tribology | ME |\n"""
+                    """| AEED26 | Electric Drives and Static Control | EEE |\n"""
+                    """| ACED27 | Estimation, Costing and Valuation | CE |\n"""
+                    """| AAED36 | Unmanned Air Vehicles | AE |\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"""
+                    """📌 **02-Apr-2026 (Thursday)**\n\n"""
+                    """**🌅 FN Session (10:15 AM – 12:15 PM):**\n"""
+                    """| Code | Subject | Branch |\n"""
+                    """| ACSD47 | Large Language Models | CSE |\n"""
+                    """| ACAD12 | Fuzzy Logic and Inference Systems | CSE(AI&ML) |\n"""
+                    """| AITD11 | Natural Language Processing | CSE(DS), IT |\n"""
+                    """| ACSD25 | Software Project Management | CSE(CS) |\n"""
+                    """| AECD40 | Digital Signal Processors and Architectures | ECE |\n"""
+                    """| AMED38 | Unconventional Machining Process | ME |\n"""
+                    """| AEED33 | HVDC Transmission | EEE |\n"""
+                    """| ACED13 | Air Pollution and Control | CE |\n"""
+                    """| ACAD20 | Machine Learning Techniques and Practices | AE, ECE, ME, EEE, CE |\n\n"""
+                    """**🌇 AN Session (02:00 PM – 04:00 PM):**\n"""
+                    """| Code | Subject | Branch |\n"""
+                    """| ACDD18 | Business Intelligence | CSE, CSE(AI&ML) |\n"""
+                    """| ACAD08 | Information Retrieval System | CSE(DS) |\n"""
+                    """| ACAD09 | Cyber Physical Systems | CSE |\n"""
+                    """| AITD16 | Agile Development and Scrum Practices | IT |\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"""
+                    """⚠️ **Important Reminders:**\n"""
+                    """• Always carry your **ID card** and **hall ticket**\n"""
+                    """• No electronic devices allowed in exam hall\n"""
+                    """• Report to exam hall **15 minutes** before start time\n"""
+                    """• Check student portal regularly for updates\n\n"""
+                    """📧 For queries, contact your department office."""
                 ]
             },
             'marks': {
-                'patterns': ['my marks', 'show marks', 'grades', 'my grades', 'score', 'my score', 'results', 'my results', 'mark sheet', 'grade sheet'],
-                'responses': []  # Will be dynamically generated from database
+                'patterns': ['my marks', 'show marks', 'grades', 'my grades', 'score', 'my score', 'results', 'my results', 'mark sheet', 'grade sheet', 'sem results', 'semester results', 'cgpa', 'sgpa', 'gpa', 'academic results'],
+                'responses': [
+                    """🎓 **Semester Results — Academic Performance**\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"""
+                    """📘 **I SEMESTER**\n\n"""
+                    """| Code | Subject | Grade | Credits |\n"""
+                    """| AHSD02 | Matrices and Calculus | C (5) | 4.00 |\n"""
+                    """| AHSD03 | Engineering Chemistry | C (5) | 3.00 |\n"""
+                    """| AHSD07 | Applied Physics | B (6) | 3.00 |\n"""
+                    """| ACSD01 | Object Oriented Programming | C (5) | 3.00 |\n"""
+                    """| AHSD09 | Applied Physics Laboratory | A (8) | 1.00 |\n"""
+                    """| ACSD02 | OOP with Java Laboratory | B+ (7) | 2.00 |\n"""
+                    """| AHSD05 | Engineering Chemistry Lab | A+ (9) | 1.00 |\n"""
+                    """| AMED03 | Engineering Graphics | A+ (9) | 2.00 |\n"""
+                    """| ACSD04 | Mobile Applications Development | A (8) | 1.00 |\n"""
+                    """| AHSD06 | Environmental Science | — | 0.00 |\n"""
+                    """**Total Credits: 20 | SGPA: 6.25 | CGPA: 6.25**\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"""
+                    """📗 **II SEMESTER**\n\n"""
+                    """| Code | Subject | Grade | Credits |\n"""
+                    """| AHSD01 | Professional Communication | B (6) | 3.00 |\n"""
+                    """| AHSD08 | Differential Equations & Vector Calculus | B (6) | 4.00 |\n"""
+                    """| ACSD05 | Essentials of Problem Solving | B (6) | 3.00 |\n"""
+                    """| AEED01 | Elements of Electrical & Electronics Engg | C (5) | 3.00 |\n"""
+                    """| AHSD04 | Professional Communication Lab | A+ (9) | 1.00 |\n"""
+                    """| ACSD06 | Programming for Problem Solving Lab | S (10) | 2.00 |\n"""
+                    """| AMED02 | Manufacturing Practice | — | — |\n"""
+                    """| AEED03 | Electrical & Electronics Engg Lab | A (8) | 1.00 |\n"""
+                    """| ACSD03 | Essentials of Innovation | S (10) | 1.00 |\n"""
+                    """| AHSD10 | Gender Sensitization | C (5) | 0.00 |\n"""
+                    """**Total Credits: 20 | SGPA: 6.70 | CGPA: 6.48**\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"""
+                    """📙 **III SEMESTER**\n\n"""
+                    """| Code | Subject | Grade | Credits |\n"""
+                    """| AHSD11 | Probability and Statistics | B (6) | 4.00 |\n"""
+                    """| AECD04 | Computer System Architecture | B (6) | 3.00 |\n"""
+                    """| ACSD08 | Data Structures | B (6) | 3.00 |\n"""
+                    """| ACSD09 | Operating Systems | C (5) | 3.00 |\n"""
+                    """| ACCD01 | Essentials of Cyber Security | B (6) | 3.00 |\n"""
+                    """| ACSD10 | Operating Systems Laboratory | A+ (9) | 1.00 |\n"""
+                    """| ACSD11 | Data Structures Laboratory | A (8) | 1.00 |\n"""
+                    """| AITD02 | Programming with Objects Lab | S (10) | 1.00 |\n"""
+                    """| ACSD12 | Prototype and Design Building | A+ (9) | 1.00 |\n"""
+                    """**Total Credits: 20 | SGPA: 6.45 | CGPA: 6.47**\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"""
+                    """📕 **IV SEMESTER**\n\n"""
+                    """| Code | Subject | Grade | Credits |\n"""
+                    """| ACSD13 | Design and Analysis of Algorithms | B+ (7) | 3.00 |\n"""
+                    """| AITD03 | Database Management Systems | B (6) | 3.00 |\n"""
+                    """| AITD04 | Computer Networks | B (6) | 3.00 |\n"""
+                    """| ACSD15 | Object Oriented Software Engineering | B (6) | 3.00 |\n"""
+                    """| ACCD02 | Ethical Hacking | B+ (7) | 3.00 |\n"""
+                    """| ACSD16 | Design & Analysis of Algorithms Lab | A+ (9) | 1.00 |\n"""
+                    """| AECD03 | Computer Networks Laboratory | A+ (9) | 1.00 |\n"""
+                    """| AITD05 | DBMS Laboratory | A+ (9) | 1.00 |\n"""
+                    """| ACSD18 | DevOps Engineering | S (10) | 2.00 |\n"""
+                    """| AFID02 | Field Practicum / Internship | A+ (9) | 0.00 |\n"""
+                    """**Total Credits: 20 | SGPA: 7.15 | CGPA: 6.64**\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"""
+                    """📓 **V SEMESTER**\n\n"""
+                    """| Code | Subject | Grade | Credits |\n"""
+                    """| ACSD19 | Data Mining and Machine Learning | B (6) | 3.00 |\n"""
+                    """| ACSD14 | Web System Engineering | B+ (7) | 3.00 |\n"""
+                    """| ACSD21 | Artificial Intelligence | B+ (7) | 3.00 |\n"""
+                    """| ACCD04 | Information Security Management | F (0) | 3.00 | 🔴 FAIL\n"""
+                    """| ACCD08 | Principles of IoT | B (6) | 3.00 |\n"""
+                    """| ACSD26 | Artificial Intelligence Laboratory | A+ (9) | 1.00 |\n"""
+                    """| ACSD17 | Web System Engineering Laboratory | A+ (9) | 1.00 |\n"""
+                    """| ACSD29 | Engineering Design Project | A+ (9) | 1.00 |\n"""
+                    """| ACSD30 | Java Full Stack Development | S (10) | 2.00 |\n"""
+                    """**Total Credits: 20 | SGPA: 6.25 | CGPA: 6.56**\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"""
+                    """📊 **Cumulative Performance Summary:**\n"""
+                    """| Semester | SGPA | CGPA |\n"""
+                    """| I | 6.25 | 6.25 |\n"""
+                    """| II | 6.70 | 6.48 |\n"""
+                    """| III | 6.45 | 6.47 |\n"""
+                    """| IV | 7.15 | 6.64 |\n"""
+                    """| V | 6.25 | 6.56 |\n\n"""
+                    """⚠️ **Alert:** 🔴 FAIL in Information Security Management (ACCD04) — Sem V\n\n"""
+                    """💡 **Current CGPA: 6.56** | Total Credits Earned: 100\n"""
+                    """📧 For result queries, contact your department office."""
+                ]
+            },
+            'internal_marks': {
+                'patterns': ['mid marks', 'internal marks', 'cia marks', 'mid term marks', 'cia', 'mid 1', 'mid 2', 'internal', 'internals', 'aat marks', 'current marks', 'mid exam marks', 'cia 1', 'cia 2'],
+                'responses': [
+                    """📝 **Mid / Internal Marks — Academic Year 2025-26 (Current Semester)**\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"""
+                    """| S.No | Code | Subject | CIA-1 (10) | CIA-2 (10) | AAT (5) | Total |\n"""
+                    """| 1 | ACSD31 | Theory of Computation | 5 | 5 | 5 | **15** |\n"""
+                    """| 2 | ACCD10 | Penetration Testing and Cyber Operations | 5 | — | — | **5** |\n"""
+                    """| 3 | ACSD25 | Software Project Management | 8 | — | — | **8** |\n"""
+                    """| 4 | ACAD09 | Cyber Physical Systems | 5 | 5 | — | **10** |\n"""
+                    """| 5 | AITD18 | Computer Graphics and Multimedia Systems | 4 | 5 | — | **9** |\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"""
+                    """📊 **Marks Structure (Total Internal: 40 marks):**\n"""
+                    """• **CIA-1 (Mid-Term 1):** 10 marks\n"""
+                    """• **CIA-2 (Mid-Term 2):** 10 marks\n"""
+                    """• **AAT (Alternative Assessment Tool):** 5 marks\n"""
+                    """• **Assignments:** 15 marks\n"""
+                    """• **Total Internal:** 40 marks\n\n"""
+                    """⚠️ **Status:**\n"""
+                    """• ✅ Theory of Computation — All assessments completed (15/25)\n"""
+                    """• 🟡 Cyber Physical Systems — AAT pending (10/20)\n"""
+                    """• 🟡 Computer Graphics — AAT pending (9/20)\n"""
+                    """• 🟠 Penetration Testing — CIA-2 & AAT pending (5/10)\n"""
+                    """• 🟠 Software Project Management — CIA-2 & AAT pending (8/10)\n\n"""
+                    """💡 **Note:** '—' indicates marks not yet released.\n"""
+                    """📧 For queries, contact your subject faculty."""
+                ]
             },
             'library': {
                 'patterns': ['library', 'book', 'books', 'reading', 'study material', 'digital library'],
@@ -323,10 +602,67 @@ Ask me anything about campus - I'm here to help! 🚀"""
                 'responses': []  # Will be dynamically generated with staff list
             },
             'timetable': {
-                'patterns': ['timetable', 'schedule', 'class', 'classes', 'timing', 'time table'],
+                'patterns': ['timetable', 'schedule', 'class', 'classes', 'timing', 'time table', 'class schedule', 'weekly schedule', 'today classes', 'tomorrow classes', 'period'],
                 'responses': [
-                    "Class timings: 9:30 AM - 4:00 PM. Check your timetable on student portal or department notice board.",
-                    "Timetable is published at start of semester. Download from portal or check with class representative."
+                    """📅 **CS-VI-SEM-C — Weekly Timetable (23-Mar to 28-Mar-2026)**\n\n"""
+                    """**Room: 3206**\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"""
+                    """📌 **Monday (23-Mar-2026)**\n"""
+                    """| Period | Subject | Faculty ID |\n"""
+                    """| I | CPS (CS-VI-SEM-C) | IARE11075 |\n"""
+                    """| II | PTCO (CS-VI-SEM-C) | IARE11122 |\n"""
+                    """| III | SPM (CS-VI-SEM-C) | IARE11045 |\n"""
+                    """| IV | CGMS (CS-VI-SEM-C) | IARE11104 |\n"""
+                    """| V | TC (CS-VI-SEM-C) | IARE10999 |\n"""
+                    """| VI | PTCO (CS-VI-SEM-C) | IARE11122 |\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"""
+                    """📌 **Tuesday (24-Mar-2026)**\n"""
+                    """| Period | Subject | Faculty ID |\n"""
+                    """| I | CPS (CS-VI-SEM-C) | IARE11075 |\n"""
+                    """| II | PTCO (CS-VI-SEM-C) | IARE11122 |\n"""
+                    """| III | TC (CS-VI-SEM-C) | IARE10999 |\n"""
+                    """| IV | DP/DP/DP (CS-VI-SEM-C) — Room: TIIC | IARE11085/IARE11069/IARE11104 |\n"""
+                    """| V | DP/DP/DP (CS-VI-SEM-C) — Room: TIIC | IARE11085/IARE11069/IARE11104 |\n"""
+                    """| VI | DP/DP/DP (CS-VI-SEM-C) — Room: TIIC | IARE11085/IARE11098/IARE11104 |\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"""
+                    """📌 **Wednesday (25-Mar-2026)**\n"""
+                    """| Period | Subject | Faculty ID |\n"""
+                    """| I | CGMS (CS-VI-SEM-C) | IARE11104 |\n"""
+                    """| II | SPM (CS-VI-SEM-C) | IARE11045 |\n"""
+                    """| III | PTCO (CS-VI-SEM-C) | IARE11122 |\n"""
+                    """| IV | CSLL/CSLL/CSLL (CS-VI-SEM-C) — Room: 3307 | IARE10943/IARE11120/IARE11045 |\n"""
+                    """| V | CSLL/CSLL/CSLL (CS-VI-SEM-C) — Room: 3307 | IARE10943/IARE11120/IARE11045 |\n"""
+                    """| VI | CSLL/CSLL/CSLL (CS-VI-SEM-C) — Room: 3307 | IARE10943/IARE11120/IARE10974 |\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"""
+                    """📌 **Thursday (26-Mar-2026)**\n"""
+                    """| Period | Subject | Faculty ID |\n"""
+                    """| I | CPS (CS-VI-SEM-C) | IARE11075 |\n"""
+                    """| II | TC (CS-VI-SEM-C) | IARE10999 |\n"""
+                    """| III | SPM (CS-VI-SEM-C) | IARE11045 |\n"""
+                    """| IV | AIS/AIS/AIS (CS-VI-SEM-C) — Room: 2006 | IARE11118/IARE10974/IARE11120 |\n"""
+                    """| V | AIS/AIS/AIS (CS-VI-SEM-C) — Room: 2006 | IARE11118/IARE10974/IARE11056 |\n"""
+                    """| VI | AIS/AIS/AIS (CS-VI-SEM-C) — Room: 2006 | IARE11118/IARE10974/IARE11122 |\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"""
+                    """📌 **Friday (27-Mar-2026)**\n"""
+                    """| Period | Subject | Faculty ID |\n"""
+                    """| I | PTCL/PTCL/PTCL (CS-VI-SEM-C) | IARE11122/IARE11045/IARE10974 |\n"""
+                    """| II | PTCL/PTCL/PTCL (CS-VI-SEM-C) | IARE11122/IARE11045/IARE10974 |\n"""
+                    """| III | PTCL/PTCL/PTCL (CS-VI-SEM-C) | IARE11122/IARE11045/IARE10974 |\n"""
+                    """| IV | TC (CS-VI-SEM-C) — Room: 3307 | IARE10999 |\n"""
+                    """| V | CGMS (CS-VI-SEM-C) — Room: 3307 | IARE11104 |\n"""
+                    """| VI | SPORTS (CS-VI-SEM-C) — Room: 3307 | — |\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n"""
+                    """📌 **Saturday (28-Mar-2026)**\n"""
+                    """| Period | Subject | Faculty ID |\n"""
+                    """| I | CGMS (CS-VI-SEM-C) | IARE11104 |\n"""
+                    """| II | SPM (CS-VI-SEM-C) | IARE11045 |\n"""
+                    """| III | TC (CS-VI-SEM-C) | IARE10999 |\n"""
+                    """| IV | PTCO (CS-VI-SEM-C) | IARE11122 |\n"""
+                    """| V | CPS (CS-VI-SEM-C) | IARE11075 |\n"""
+                    """| VI | LIBRARY (CS-VI-SEM-C) | IARE11122 |\n\n"""
+                    """━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n"""
+                    """💡 **Note:** All classes are in Room 3206 unless stated otherwise.\n"""
+                    """📧 For timetable changes, contact your class coordinator."""
                 ]
             },
             'transport': {
@@ -341,13 +677,6 @@ Ask me anything about campus - I'm here to help! 🚀"""
                 'responses': [
                     "WiFi available across campus. Username: Student ID. Contact IT helpdesk for issues.",
                     "WiFi SSIDs: IARE-Student, IARE-Faculty. For connection issues, mail: ithelpdesk@iare.ac.in"
-                ]
-            },
-            'lab': {
-                'patterns': ['lab', 'laboratory', 'computer lab', 'workshop', 'practical'],
-                'responses': [
-                    "Labs open: 9:30 AM - 4:00 PM. Specialized labs for CSE, ECE, EEE, MECH. Lab equipment access with supervisor.",
-                    "Lab rules: Maintain cleanliness, handle equipment carefully, follow safety protocols. Report damages immediately."
                 ]
             },
             'contact': {
@@ -822,8 +1151,8 @@ Ask me anything about campus - I'm here to help! 🚀"""
         )
         has_profile_text_block = len(profile_keyword_matches) >= 2
         
-        # If it's a person query, force faculty intent
-        if has_person_query or (has_title and has_department) or has_faculty_id or (has_faculty_reference and (has_title or has_profile_text_block)):
+        # If it's a person query or department-level faculty query, force faculty intent
+        if has_person_query or (has_title and has_department) or has_faculty_id or (has_faculty_reference and (has_title or has_profile_text_block)) or (has_faculty_reference and has_department):
             return 'faculty', 0.85
         
         best_match = None
@@ -1020,62 +1349,159 @@ Ask me anything about campus - I'm here to help! 🚀"""
                             'suggestions': suggestions
                         }
                 
-                # General staff request - ALWAYS show all staff for faculty intent
-                staff_list = self.fetch_all_staff()
+                # Check if user is asking about a specific department
+                dept_map = {
+                    'cse': ['CSE', 'Computer Science', 'CSE Cyber Security', 'CSE Data Science', 'CSE-AIML', 'CSE-DS'],
+                    'computer science': ['CSE', 'Computer Science', 'CSE Cyber Security', 'CSE Data Science', 'CSE-AIML', 'CSE-DS'],
+                    'cyber security': ['CSE Cyber Security'],
+                    'cs': ['CSE', 'Computer Science', 'CSE Cyber Security', 'CSE Data Science', 'CSE-AIML', 'CSE-DS'],
+                    'aiml': ['CSE-AIML'],
+                    'ai ml': ['CSE-AIML'],
+                    'artificial intelligence': ['CSE-AIML'],
+                    'machine learning': ['CSE-AIML'],
+                    'data science': ['CSE-DS', 'CSE Data Science'],
+                    'ds': ['CSE-DS', 'CSE Data Science'],
+                    'ece': ['ECE'],
+                    'electronics': ['ECE'],
+                    'eee': ['EEE'],
+                    'electrical': ['EEE'],
+                    'mech': ['MECH'],
+                    'mechanical': ['MECH'],
+                    'civil': ['CIVIL'],
+                    'it': ['IT'],
+                    'information technology': ['IT'],
+                    'aero': ['AERO'],
+                    'aeronautical': ['AERO'],
+                    'mba': ['MBA'],
+                    'sh': ['S&H'],
+                    'science': ['S&H'],
+                    'humanities': ['S&H'],
+                    'administration': ['Administration'],
+                }
                 
-                # Debug: print staff list status
+                msg_lower = user_message.lower()
+                matched_departments = None
+                matched_dept_name = None
+                
+                for key, dept_names in dept_map.items():
+                    if re.search(r'\b' + re.escape(key) + r'\b', msg_lower):
+                        matched_departments = dept_names
+                        matched_dept_name = key.upper()
+                        break
+                
+                staff_list = self.fetch_all_staff()
                 print(f"Staff list fetched: {len(staff_list) if staff_list else 0} members")
                 
-                if staff_list and len(staff_list) > 0:
-                    response = "👥 **IARE Faculty & Staff Directory**\n\nComplete faculty listing with all available details:\n\n"
-                    for i, staff in enumerate(staff_list, 1):  # Show ALL staff members
-                        response += f"**{i}. {staff['name']}**\n"
-                        if staff.get('designation'):
-                            response += f"   • **Designation:** {staff['designation']}\n"
-                        if staff.get('department'):
-                            response += f"   • **Department:** {staff['department']}\n"
-                        if staff.get('email'):
-                            response += f"   • **Email:** {staff['email']}\n"
-                        if staff.get('phone') and staff['phone']:
-                            response += f"   • **Phone:** {staff['phone']}\n"
-                        if staff.get('profile_url'):
-                            response += f"   • **Profile:** [View Profile]({staff['profile_url']})\n"
-                        response += "\n"
+                if matched_departments and staff_list:
+                    # Filter faculty by the matched department
+                    dept_faculty = [s for s in staff_list if s.get('department', '') in matched_departments]
                     
-                    response += f"\n**Total Faculty Members:** {len(staff_list)}\n"
-                    response += f"\n💡 **Tip:** For specific faculty details, ask like:\n• \"Tell me about Prof. [Name]\"\n• \"Who is Dr. [Name]?\"\n• \"Show me CSE faculty\""
-                    suggestions = ['Department contacts', 'HOD info', 'Consultation hours']
+                    if dept_faculty:
+                        response = f"👥 **{matched_dept_name} Department — Faculty List**\n\n"
+                        for i, staff in enumerate(dept_faculty, 1):
+                            response += f"**{i}. {staff['name']}**\n"
+                            if staff.get('faculty_id'):
+                                response += f"   • **Faculty ID:** {staff['faculty_id']}\n"
+                            if staff.get('designation'):
+                                response += f"   • **Designation:** {staff['designation']}\n"
+                            if staff.get('department'):
+                                response += f"   • **Department:** {staff['department']}\n"
+                            if staff.get('email'):
+                                response += f"   • **Email:** {staff['email']}\n"
+                            if staff.get('phone') and staff['phone']:
+                                response += f"   • **Phone:** {staff['phone']}\n"
+                            if staff.get('qualification'):
+                                response += f"   • **Qualification:** {staff['qualification']}\n"
+                            if staff.get('specialization'):
+                                response += f"   • **Specialization:** {staff['specialization']}\n"
+                            if staff.get('experience'):
+                                response += f"   • **Experience:** {staff['experience']}\n"
+                            if staff.get('profile_url'):
+                                response += f"   • **Profile:** [View Profile]({staff['profile_url']})\n"
+                            response += "\n"
+                        
+                        response += f"\n**Total {matched_dept_name} Faculty:** {len(dept_faculty)}\n"
+                        response += f"\n💡 **Tip:** For detailed info about a specific faculty member, ask:\n• \"Tell me about Prof. [Name]\"\n• \"Who is Dr. [Name]?\""
+                        suggestions = ['Show all departments', 'CSE faculty', 'ECE faculty', 'HOD info']
+                        confidence = 0.95
+                        return {
+                            'response': response,
+                            'intent': 'faculty_department',
+                            'confidence': round(confidence, 2),
+                            'suggestions': suggestions
+                        }
+                    else:
+                        response = f"No faculty data found for the **{matched_dept_name}** department at this time.\n\n"
+                        response += "💡 Try asking about another department or type **\"faculty\"** to see all departments."
+                        suggestions = ['Show all departments', 'CSE faculty', 'ECE faculty']
+                        return {
+                            'response': response,
+                            'intent': 'faculty_department',
+                            'confidence': 0.8,
+                            'suggestions': suggestions
+                        }
+                
+                elif staff_list and len(staff_list) > 0:
+                    # No specific department — show department directory
+                    departments = {}
+                    for staff in staff_list:
+                        dept = staff.get('department', 'Other')
+                        if dept not in departments:
+                            departments[dept] = []
+                        departments[dept].append(staff['name'])
+                    
+                    response = "🏛️ **IARE — Department & Faculty Directory**\n\n"
+                    response += "Here are the departments available. Ask about any department to see its faculty details.\n\n"
+                    
+                    dept_number = 1
+                    for dept, members in departments.items():
+                        # Find HOD if available
+                        hod_name = None
+                        for staff in staff_list:
+                            if staff.get('department') == dept and 'HOD' in staff.get('designation', '').upper():
+                                hod_name = staff['name']
+                                break
+                            if staff.get('department') == dept and 'Head' in staff.get('designation', ''):
+                                hod_name = staff['name']
+                                break
+                        
+                        response += f"**{dept_number}. {dept}**\n"
+                        response += f"   • Faculty Members: {len(members)}\n"
+                        if hod_name:
+                            response += f"   • HOD/Head: {hod_name}\n"
+                        response += "\n"
+                        dept_number += 1
+                    
+                    response += f"\n**Total Departments:** {len(departments)} | **Total Faculty:** {len(staff_list)}\n\n"
+                    response += "💡 **To view faculty of a department, ask like:**\n"
+                    response += "• \"CSE faculty\"\n"
+                    response += "• \"Show ECE staff\"\n"
+                    response += "• \"MECH department faculty\"\n"
+                    response += "• \"Who is Dr. [Name]?\""
+                    suggestions = ['CSE faculty', 'ECE faculty', 'EEE faculty', 'MECH faculty']
                     confidence = 0.95
                     return {
                         'response': response,
-                        'intent': 'faculty_list',
+                        'intent': 'faculty_departments',
                         'confidence': round(confidence, 2),
                         'suggestions': suggestions
                     }
                 else:
                     # Fallback if scraping fails or returns empty
-                    response = "I'm currently unable to fetch the complete faculty list from the IARE website. This might be due to:\n\n"
+                    response = "I'm currently unable to fetch the faculty list. This might be due to:\n\n"
                     response += "• Network connectivity issues\n"
-                    response += "• Website structure changes\n"
                     response += "• Temporary server unavailability\n\n"
                     response += "**Please try:**\n"
-                    response += "• Asking about a specific faculty member by name (e.g., 'who is Prof. [Name]')\n"
-                    response += "• Visiting https://www.iare.ac.in/departments directly\n"
-                    response += "• Trying again in a moment\n\n"
-                    response += "**Contact Information:**\n"
-                    response += "📧 info@iare.ac.in\n"
-                    response += "📞 040-2345678\n\n"
-                    response += "For department-specific contacts:\n"
-                    response += "• CSE: cse@iare.ac.in\n"
-                    response += "• ECE: ece@iare.ac.in\n"
-                    response += "• EEE: eee@iare.ac.in\n"
-                    response += "• MECH: mech@iare.ac.in"
-                    suggestions = ['Try again', 'Department contacts', 'Admission info']
+                    response += "• Asking about a specific department (e.g., 'CSE faculty')\n"
+                    response += "• Visiting https://www.iare.ac.in/departments directly\n\n"
+                    response += "**Contact:** 📧 info@iare.ac.in | 📞 040-2345678"
+                    suggestions = ['Try again', 'CSE faculty', 'ECE faculty']
             
             elif intent == 'marks':
-                # Handle marks/grades request
-                response = self.get_student_marks()
-                suggestions = ['Exam pattern', 'Library hours', 'Faculty info']
+                # Handle marks/grades/results request
+                responses = self.intents[intent]['responses']
+                response = random.choice(responses) if responses else self.get_student_marks()
+                suggestions = ['Exam schedule', 'Attendance', 'Timetable']
             
             elif intent in self.intents:
                 responses = self.intents[intent]['responses']
