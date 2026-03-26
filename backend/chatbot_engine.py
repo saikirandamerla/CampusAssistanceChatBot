@@ -68,7 +68,7 @@ class CampusChatbot:
             {'name': 'Ms. K Madhavi', 'designation': 'Assistant Professor', 'email': 'madhavi.aiml@iare.ac.in', 'phone': '', 'department': 'CSE-AIML', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'M.Tech', 'specialization': ''},
             
             # CSE - Data Science
-            {'name': 'Dr. P Nagesh', 'designation': 'Professor & HOD CSE (DS)', 'email': 'hod.ds@iare.ac.in', 'phone': '', 'department': 'CSE-DS', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
+            {'name': 'Dr. K Rajendra Prasad', 'designation': 'Professor & HOD CSE (DS)', 'email': 'hod.ds@iare.ac.in', 'phone': '', 'department': 'CSE-DS', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
             {
                 'name': 'Dr. K Rajendra Prasad',
                 'designation': 'Professor & Head',
@@ -89,6 +89,28 @@ class CampusChatbot:
                 'qualification': 'Ph.D',
                 'specialization': 'Data Mining, Pattern Recognition, Artificial Intelligence, Speech and Signal Processing, Soft Computing Techniques, Information Retrieval Techniques, Data Visualization Methods',
                 'vidwan_link': 'https://iare.irins.org/profile/357633',
+                'youtube_link': 'https://www.youtube.com/channel/UCrN2YGajq0ITaokeOn2LEpQ'
+            },
+            {
+                'name': 'Dr. G Ganapathi Rao',
+                'designation': 'Assistant Professor',
+                'email': 'g.ganapathirao@iare.ac.in',
+                'phone': '',
+                'department': 'CSE Data Science',
+                'profile_url': 'https://www.iare.ac.in',
+                'faculty_id': 'IARE11085',
+                'experience': '8 Years, 6 Months',
+                'experience_iare': '2 Years, 7 Months',
+                'dob': 'Tuesday, June 15, 1982',
+                'employment_status': 'Full Time',
+                'jntuh_id': '8582-230925-145827',
+                'aicte_id': '',
+                'ug_degree': 'Acharya Nagarjuna University, Guntur, AP, 2003',
+                'pg_degree': 'Jawaharlal Nehru Technological University, Hyderabad, TS, 2011',
+                'phd_degree': 'Andhra University, Visakhapatnam, AP, 2017',
+                'qualification': 'Ph.D',
+                'specialization': 'Data Mining',
+                'vidwan_link': 'https://iare.irins.org/profile/292763',
                 'youtube_link': 'https://www.youtube.com/channel/UCrN2YGajq0ITaokeOn2LEpQ'
             },
             {'name': 'Dr. M Vijaya Kumar', 'designation': 'Associate Professor', 'email': 'vijayakumar.ds@iare.ac.in', 'phone': '', 'department': 'CSE-DS', 'profile_url': 'https://www.iare.ac.in', 'faculty_id': '', 'experience': '', 'qualification': 'Ph.D', 'specialization': ''},
@@ -372,6 +394,23 @@ Ask me anything about campus - I'm here to help! 🚀"""
 
     def extract_name_from_message(self, text):
         """Extract person name from the user message, handling departments and titles."""
+        # Faculty ID query support
+        faculty_id_match = re.search(r"\bIARE\s*(\d{4,})\b", text, flags=re.I)
+        if faculty_id_match:
+            return f"IARE{faculty_id_match.group(1)}"
+
+        # If message is multiline and includes a clear titled name line, prefer that
+        for raw_line in text.splitlines():
+            line = raw_line.strip()
+            if not line:
+                continue
+            if re.search(r"\b(professor|prof|dr|doctor|mr|ms|mrs|madam|sir)\b", line, flags=re.I):
+                line_clean = re.sub(r"\b(professor|prof|dr|doctor|mr|ms|mrs|madam|sir)\b\.?", "", line, flags=re.I)
+                line_clean = re.sub(r"[^a-zA-Z\s]", " ", line_clean)
+                line_clean = " ".join(w.strip() for w in line_clean.split() if w.strip())
+                if 2 <= len(line_clean.split()) <= 5:
+                    return line_clean.strip()
+
         # Remove common query phrases
         t = re.sub(r"(tell me about|about|info on|information|details|who is|what is|profile of|show me|info|profile)", "", text, flags=re.I)
         
@@ -384,7 +423,10 @@ Ask me anything about campus - I'm here to help! 🚀"""
         t = re.sub(r"\bof\b", "", t, flags=re.I)  # Remove "of" preposition
         
         # Remove common stop words
-        t = re.sub(r"\b(the|is|at|in|for|on|from|about|department|dept)\b", "", t, flags=re.I)
+        t = re.sub(r"\b(the|is|at|in|for|on|from|about|department|dept|faculty|staff)\b", "", t, flags=re.I)
+
+        # Remove profile field labels frequently present in copied faculty details
+        t = re.sub(r"\b(faculty id|designation|total experience|experience at iare|date of birth|email id|employment status|jntuh id|aicte faculty id|undergraduate degree|postgraduate degree|ph\.?d degree|areas of specialization|academic identity|video lectures|youtube link|vidwan link)\b", "", t, flags=re.I)
         
         # Clean up extra spaces and trim
         name = " ".join([w.strip() for w in t.split() if w.strip()])
@@ -549,27 +591,56 @@ Ask me anything about campus - I'm here to help! 🚀"""
             staff_list = self.fetch_all_staff()
             if staff_list and len(staff_list) > 0:  # Check if list is not empty
                 name_lower = name.lower()
-                name_tokens = [t.lower() for t in name.split() if len(t) > 1]
+                faculty_id_match = re.search(r"\biare\s*(\d{4,})\b", name_lower)
+                normalized_faculty_id = f"iare{faculty_id_match.group(1)}" if faculty_id_match else None
+
+                raw_tokens = re.findall(r"[a-z0-9]+", name_lower)
+                ignore_tokens = {
+                    'faculty', 'staff', 'information', 'details', 'detail', 'designation', 'department',
+                    'experience', 'date', 'birth', 'email', 'employment', 'status', 'jntuh', 'aicte',
+                    'undergraduate', 'postgraduate', 'degree', 'specialization', 'academic', 'identity',
+                    'video', 'lectures', 'youtube', 'link', 'vidwan', 'full', 'time', 'years', 'months',
+                    'assistant', 'associate', 'professor', 'doctor', 'dr', 'mr', 'ms', 'mrs', 'madam', 'sir'
+                }
+                name_tokens = [
+                    token for token in raw_tokens
+                    if token not in ignore_tokens and (len(token) > 1 or re.fullmatch(r"[a-z]", token))
+                ]
+
+                # Faculty ID direct match
+                if normalized_faculty_id:
+                    for staff in staff_list:
+                        staff_faculty_id = (staff.get('faculty_id') or '').replace(' ', '').lower()
+                        if staff_faculty_id == normalized_faculty_id:
+                            return staff
+
+                best_staff = None
+                best_score = 0
                 
                 # Look for matches
                 for staff in staff_list:
                     staff_name_lower = staff['name'].lower()
+                    staff_name_tokens = re.findall(r"[a-z]+", staff_name_lower)
                     
                     # Exact match
                     if name_lower in staff_name_lower:
                         return staff
-                    
-                    # All tokens present in staff name
-                    if all(tok in staff_name_lower for tok in name_tokens):
-                        return staff
-                    
-                    # Partial match on last name or first name
-                    staff_name_parts = staff_name_lower.split()
+
+                    # Token-overlap scoring to support initials + full name combinations
+                    score = 0
                     for token in name_tokens:
-                        if any(part.startswith(token) or token in part for part in staff_name_parts):
-                            # Verify it's a strong match
-                            if len(token) >= 4:  # Only match if token is substantial
-                                return staff
+                        if token in staff_name_tokens:
+                            score += 2 if len(token) >= 3 else 1
+                        elif len(token) >= 3 and any(part.startswith(token) or token in part for part in staff_name_tokens):
+                            score += 1
+
+                    if score > best_score:
+                        best_score = score
+                        best_staff = staff
+
+                # Return best deterministic match when score is strong enough
+                if best_staff and best_score >= 4:
+                    return best_staff
         except Exception as e:
             print(f"Staff list lookup failed: {e}")  # Debug logging
             pass  # Continue with web scraping if staff list fails
@@ -751,9 +822,18 @@ Ask me anything about campus - I'm here to help! 🚀"""
         # Check for titles or department mentions (indicates person query)
         has_title = re.search(r'\b(prof|professor|dr|doctor|mr|ms|mrs|madam|sir)\b', user_message, re.I)
         has_department = re.search(r'\b(cse|ece|eee|mech|civil|it|cs|ec|department|dept)\b', user_message, re.I)
+        has_faculty_reference = re.search(r'\b(faculty|staff|professor|prof|teacher|hod|assistant professor|associate professor)\b', user_message, re.I)
+        has_faculty_id = re.search(r'\bIARE\s*\d{4,}\b', user_message, re.I)
+
+        profile_keyword_matches = re.findall(
+            r'\b(designation|department|total\s+experience|experience\s+at\s+iare|date\s+of\s+birth|email\s*id|employment\s+status|jntuh\s+id|aicte\s+faculty\s+id|undergraduate\s+degree|postgraduate\s+degree|ph\.?d\s+degree|areas\s+of\s+specialization|academic\s+identity|video\s+lectures|vidwan|youtube)\b',
+            user_message,
+            re.I
+        )
+        has_profile_text_block = len(profile_keyword_matches) >= 2
         
         # If it's a person query, force faculty intent
-        if has_person_query or (has_title and has_department):
+        if has_person_query or (has_title and has_department) or has_faculty_id or (has_faculty_reference and (has_title or has_profile_text_block)):
             return 'faculty', 0.85
         
         best_match = None
