@@ -1904,7 +1904,7 @@ def init_default_faqs():
         {
             'category': 'General',
             'question': 'How to get ID card replacement?',
-            'answer': 'ID card replacement process:\n1) File an FIR/complaint at the nearest police station (if lost)\n2) Submit application at Admin Office with FIR copy\n3) Attach a passport-size photograph\n4) Pay replacement fee: ₹200\n5) New ID card will be issued within 5-7 working days.\nKeep your ID card safe - it is required for entry and all campus services.',
+            'answer': 'ID card replacement process:\n1) Submit application at Admin Office \n2) Attach a passport-size photograph\n3) Pay replacement fee: ₹200\n4) New ID card will be issued within 5-7 working days.\nKeep your ID card safe - it is required for entry and all campus services.',
             'keywords': 'id,card,identity,lost,replacement,new'
         },
         {
