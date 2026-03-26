@@ -6,12 +6,17 @@ from difflib import SequenceMatcher
 import random
 import requests
 from bs4 import BeautifulSoup
+import os
 
 class CampusChatbot:
     def __init__(self):
         self.intents = self.load_intents()
         self.knowledge_base = self.load_knowledge_base()
         self.fallback_staff_data = self.load_fallback_staff()
+        self._staff_cache = None
+        self._staff_cache_time = 0
+        self._staff_cache_ttl = 60 * 60 * 24
+        self._db_path = os.path.join(os.path.dirname(__file__), 'campus_assistant.db')
     
     def load_fallback_staff(self):
         """Load fallback staff data when web scraping fails.
@@ -340,7 +345,7 @@ Ask me anything about campus - I'm here to help! 🚀"""
     def load_knowledge_base(self):
         """Load FAQs from database"""
         try:
-            conn = sqlite3.connect('campus_assistant.db')
+            conn = sqlite3.connect(os.path.join(os.path.dirname(__file__), 'campus_assistant.db'))
             c = conn.cursor()
             c.execute('SELECT question, answer, keywords FROM faqs')
             knowledge = []
@@ -390,6 +395,9 @@ Ask me anything about campus - I'm here to help! 🚀"""
         
         Returns a list of staff members with their basic info.
         """
+        now_ts = datetime.now().timestamp()
+        if self._staff_cache and (now_ts - self._staff_cache_time) < self._staff_cache_ttl:
+            return self._staff_cache
         base = "https://www.iare.ac.in"
         staff_list = []
         
@@ -515,7 +523,9 @@ Ask me anything about campus - I'm here to help! 🚀"""
                     staff_list.append(fallback_staff)
             
             # Return merged list (always has at least fallback data)
-            return staff_list
+            self._staff_cache = staff_list
+            self._staff_cache_time = now_ts
+            return self._staff_cache
             
         except Exception as e:
             # Return fallback data on error
@@ -682,7 +692,7 @@ Ask me anything about campus - I'm here to help! 🚀"""
     def get_student_marks(self, user_id='23951A62B0'):
         """Retrieve and format student marks from database"""
         try:
-            conn = sqlite3.connect('backend/campus_assistant.db')
+            conn = sqlite3.connect(self._db_path)
             cursor = conn.cursor()
             
             cursor.execute('''
@@ -778,7 +788,7 @@ Ask me anything about campus - I'm here to help! 🚀"""
         
         return best_match, confidence
     
-    def get_response(self, user_message):
+    def get_response(self, user_message, user_id=None):
         """Generate response for user message"""
         intent, confidence = self.detect_intent(user_message)
         
@@ -994,7 +1004,7 @@ Ask me anything about campus - I'm here to help! 🚀"""
             
             elif intent == 'marks':
                 # Handle marks/grades request
-                response = self.get_student_marks()
+                response = self.get_student_marks(user_id=user_id or '23951A62B0')
                 suggestions = ['Exam pattern', 'Library hours', 'Faculty info']
             
             elif intent in self.intents:
@@ -1016,6 +1026,7 @@ Ask me anything about campus - I'm here to help! 🚀"""
 def init_default_faqs():
     """Initialize database with default FAQs"""
     default_faqs = [
+        # ── General ──
         {
             'category': 'General',
             'question': 'What is the college timing?',
@@ -1023,33 +1034,371 @@ def init_default_faqs():
             'keywords': 'timing,hours,schedule,time'
         },
         {
+            'category': 'General',
+            'question': 'Where is IARE located?',
+            'answer': 'IARE (Institute of Aeronautical Engineering) is located at Dundigal, Hyderabad, Telangana - 500043. It is about 30 km from Secunderabad Railway Station and 20 km from Rajiv Gandhi International Airport.',
+            'keywords': 'location,address,where,campus,dundigal'
+        },
+        {
+            'category': 'General',
+            'question': 'What are the college holidays?',
+            'answer': 'IARE follows the academic calendar published by JNTUH. Major holidays include Dussehra (Oct), Diwali (Oct/Nov), Sankranti (Jan), and summer vacation (May-Jun). The complete holiday list is published at the start of each academic year.',
+            'keywords': 'holidays,vacation,leave,break,off'
+        },
+        {
+            'category': 'General',
+            'question': 'What is the dress code at IARE?',
+            'answer': 'Students must wear the prescribed college uniform on all working days. Boys: IARE grey trousers, white shirt with college logo. Girls: IARE churidar with dupatta. ID card must be worn visibly at all times.',
+            'keywords': 'dress,code,uniform,clothing,attire'
+        },
+        {
+            'category': 'General',
+            'question': 'What is the anti-ragging policy?',
+            'answer': 'IARE has a zero-tolerance policy against ragging. An Anti-Ragging Committee and Squad are active on campus. Students must submit online anti-ragging affidavits on admission. Complaints can be reported to the committee or via the UGC helpline: 1800-180-5522.',
+            'keywords': 'ragging,anti,policy,complaint,safety'
+        },
+        {
+            'category': 'General',
+            'question': 'How do I get a bonafide certificate?',
+            'answer': 'Apply for a bonafide certificate at the Administrative Office with your ID card. Processing takes 2-3 working days. You can also request it online through the student portal under "Certificates" section.',
+            'keywords': 'bonafide,certificate,letter,document'
+        },
+
+        # ── Admissions ──
+        {
             'category': 'Admissions',
             'question': 'What are the eligibility criteria for B.Tech admission?',
-            'answer': 'For B.Tech: Minimum 60% in 10+2 with Physics, Chemistry, and Mathematics. Valid entrance exam score (JEE/State CET) required.',
+            'answer': 'For B.Tech: Minimum 60% in 10+2 with Physics, Chemistry, and Mathematics. Valid entrance exam score (TG EAMCET / AP EAMCET / JEE Main) required. Admission through TSCHE counselling or management quota.',
             'keywords': 'eligibility,btech,requirements,criteria'
         },
         {
+            'category': 'Admissions',
+            'question': 'What courses does IARE offer?',
+            'answer': 'IARE offers: B.Tech in CSE, CSE (AI&ML), CSE (Data Science), CSE (Cyber Security), ECE, EEE, ME, CE, Aeronautical Engineering, and IT. Post-graduate: M.Tech in various specializations and MBA. Ph.D programs also available.',
+            'keywords': 'courses,programs,branches,departments,btech,mtech,mba'
+        },
+        {
+            'category': 'Admissions',
+            'question': 'How to apply for admission at IARE?',
+            'answer': '1) Register on the TSCHE/APSCHE counselling portal.\n2) Attend EAMCET/JEE counselling and select IARE.\n3) Report to college with allotment order, original certificates, and fee receipt.\n4) For management quota, apply directly at admissions.iare.ac.in or contact 040-24680600.',
+            'keywords': 'apply,admission,process,join,enroll,register'
+        },
+        {
+            'category': 'Admissions',
+            'question': 'What documents are required for admission?',
+            'answer': 'Required documents:\n• 10th & 12th mark sheets and certificates (originals + 2 copies)\n• Transfer Certificate (TC)\n• Migration Certificate\n• Allotment Order (if through counselling)\n• Aadhar Card\n• Caste & Income certificates (if applicable)\n• 4 passport-size photographs\n• EAMCET / JEE scorecard\n• Parent/Guardian ID proof',
+            'keywords': 'documents,certificates,papers,required,admission'
+        },
+        {
+            'category': 'Admissions',
+            'question': 'Is there lateral entry admission?',
+            'answer': 'Yes, IARE offers lateral entry into 2nd year B.Tech for diploma holders and B.Sc graduates. Admission is through TS ECET counselling. Eligible branches: CSE, ECE, EEE, ME, CE.',
+            'keywords': 'lateral,entry,diploma,ecet,second,year'
+        },
+
+        # ── Placements ──
+        {
+            'category': 'Placements',
+            'question': 'What are the placement statistics at IARE?',
+            'answer': 'IARE placement highlights:\n• 85%+ placement rate\n• 200+ recruiting companies\n• Highest package: ₹44 LPA\n• Average package: ₹6.5 LPA\n• Top recruiters: TCS, Infosys, Wipro, Amazon, Microsoft, Google, Accenture, Cognizant, Capgemini, HCL, Tech Mahindra, DXC Technology.',
+            'keywords': 'placement,statistics,package,salary,company,recruiters'
+        },
+        {
+            'category': 'Placements',
+            'question': 'When do placements start?',
+            'answer': 'Campus placements typically begin in July/August for final-year students. Pre-placement training starts from 3rd year (6th semester). The Training & Placement cell conducts mock interviews, aptitude tests, and soft skills training throughout the year.',
+            'keywords': 'placement,start,when,begin,training,schedule'
+        },
+        {
+            'category': 'Placements',
+            'question': 'How to register for placements?',
+            'answer': 'Register for placements through the Placement Portal:\n1) Login to the student portal.\n2) Update your resume and profile.\n3) Register for eligible drives.\n4) Attend pre-placement talk.\n5) Clear aptitude test, technical round, and HR interview.\nContact: placements@iare.ac.in',
+            'keywords': 'register,placement,portal,apply,drive'
+        },
+        {
+            'category': 'Placements',
+            'question': 'What is the placement training provided?',
+            'answer': 'IARE provides comprehensive placement training:\n• Aptitude & Reasoning (Quantitative, Logical, Verbal)\n• Programming (C, Java, Python, DSA)\n• Soft Skills & Communication\n• Group Discussion Practice\n• Mock Interviews with industry experts\n• Resume Building Workshops\n• Company-specific preparation\nTraining is conducted by both internal faculty and external trainers.',
+            'keywords': 'training,placement,aptitude,skills,preparation'
+        },
+        {
+            'category': 'Placements',
+            'question': 'What internship opportunities are available?',
+            'answer': 'IARE facilitates internships through:\n• Industry tie-ups with 100+ companies\n• Summer internships (May-June) for 2nd & 3rd year students\n• Semester-long internships in final year\n• AICTE internship portal\n• Virtual internships available year-round\nContact the T&P cell for current openings.',
+            'keywords': 'internship,intern,summer,industry,opportunity'
+        },
+
+        # ── Academics / Exams ──
+        {
             'category': 'Academics',
             'question': 'How many credits are required for graduation?',
-            'answer': 'Total 160 credits required for B.Tech graduation. This includes core courses, electives, lab work, and project.',
+            'answer': 'Total 160 credits required for B.Tech graduation. This includes core courses (100 credits), electives (24 credits), lab work (20 credits), project/internship (12 credits), and mandatory courses (4 credits).',
             'keywords': 'credits,graduation,degree,requirements'
+        },
+        {
+            'category': 'Academics',
+            'question': 'What is the exam pattern at IARE?',
+            'answer': 'IARE examination pattern per subject:\n• CIA-1 (Mid-Term 1): 10 marks\n• CIA-2 (Mid-Term 2): 10 marks\n• AAT (Quiz/Assignment/Presentation): 5 marks\n• Attendance: 5 marks\n• Total Internal: 30 marks\n• End Semester Exam: 70 marks\n• Grand Total: 100 marks\nMinimum 40% in internals and 40% in semester exam required to pass.',
+            'keywords': 'exam,pattern,marks,internal,external,cia,aat,mid'
+        },
+        {
+            'category': 'Academics',
+            'question': 'What is the minimum attendance requirement?',
+            'answer': 'As per JNTUH regulations, a minimum of 75% attendance is mandatory in each subject to be eligible for end-semester exams. Students with less than 65% will be detained. Condonation may be granted for 65-75% attendance with a fee and valid reasons.',
+            'keywords': 'attendance,minimum,required,percentage,detained,condonation'
+        },
+        {
+            'category': 'Academics',
+            'question': 'How to apply for revaluation?',
+            'answer': 'Revaluation process:\n1) Apply within 15 days of results publication.\n2) Pay revaluation fee (₹1000 per subject) online.\n3) Submit the application at the exam branch.\n4) Results typically announced within 30 days.\nContact: exam@iare.ac.in',
+            'keywords': 'revaluation,recounting,recheck,results,marks,correction'
+        },
+        {
+            'category': 'Academics',
+            'question': 'What is the CGPA calculation method?',
+            'answer': 'CGPA = Sum of (Credit × Grade Point) for all subjects / Total Credits.\nGrade Points: O=10, A+=9, A=8, B+=7, B=6, C=5, F=0.\nPercentage = (CGPA - 0.75) × 10.\nExample: CGPA 8.5 = 77.5%',
+            'keywords': 'cgpa,gpa,calculation,grade,percentage,convert'
+        },
+        {
+            'category': 'Academics',
+            'question': 'How to get my semester results?',
+            'answer': 'Semester results can be accessed:\n1) JNTUH results portal: jntuhresults.in\n2) IARE student portal under "Results" section.\n3) Notice board in respective departments.\nKeep your hall ticket number ready for checking results.',
+            'keywords': 'results,semester,marks,score,check,download'
+        },
+        {
+            'category': 'Academics',
+            'question': 'What are the elective subjects available?',
+            'answer': 'Elective subjects are offered from 5th semester onwards.\n• Professional Electives: 5 electives across semesters 5-7\n• Open Electives: 2 electives from other departments\n• Skill-oriented courses: 2 courses\nEach department publishes the elective list before registration. Students choose based on interest and career goals.',
+            'keywords': 'elective,optional,subject,choose,selection'
+        },
+        {
+            'category': 'Academics',
+            'question': 'What is the medium of instruction?',
+            'answer': 'The medium of instruction at IARE is English for all programs. All examinations, assignments, and academic communications are conducted in English.',
+            'keywords': 'medium,instruction,language,english'
+        },
+
+        # ── Hostel ──
+        {
+            'category': 'Hostel',
+            'question': 'What are the hostel facilities at IARE?',
+            'answer': 'IARE hostel facilities:\n• Separate hostels for boys and girls\n• AC and Non-AC rooms available\n• 24/7 security with CCTV surveillance\n• Wi-Fi connectivity\n• Hygienic mess with quality food (veg & non-veg)\n• RO purified drinking water\n• Laundry service\n• Recreation room with TV, indoor games\n• Gym facility\n• Study halls\n• Hot water supply\n• Medical assistance available',
+            'keywords': 'hostel,accommodation,room,facility,amenity'
+        },
+        {
+            'category': 'Hostel',
+            'question': 'What is the hostel fee?',
+            'answer': 'Hostel fee structure (approx.):\n• Non-AC Twin Sharing: ₹80,000/year\n• AC Twin Sharing: ₹1,00,000/year\n• Non-AC Triple Sharing: ₹65,000/year\nFee includes room, mess, maintenance, and Wi-Fi. Mess fee may be separately charged based on the plan selected.\nPayment: Per semester or annual.',
+            'keywords': 'hostel,fee,cost,charges,room,rent,price'
+        },
+        {
+            'category': 'Hostel',
+            'question': 'How to apply for hostel?',
+            'answer': 'Hostel admission process:\n1) Fill the hostel application form (available at admin office or portal).\n2) Submit with admission receipt and ID proof.\n3) Pay hostel fees.\n4) Collect room allotment on the reporting date.\nApply early as rooms are allotted on a first-come, first-served basis.\nContact: hostel@iare.ac.in',
+            'keywords': 'hostel,apply,admission,book,room,allotment'
+        },
+        {
+            'category': 'Hostel',
+            'question': 'What are the hostel rules?',
+            'answer': 'Key hostel rules:\n• Entry/exit timings: 6 AM - 9 PM\n• Visitors allowed only in the common area (10 AM - 5 PM)\n• Ragging is strictly prohibited\n• Alcohol, smoking, and drugs are banned\n• Electrical appliances (heaters, irons) not allowed in rooms\n• Students must sign the register while leaving/entering\n• Overnight stay outside requires prior written permission from warden\n• Maintain cleanliness in rooms and common areas',
+            'keywords': 'hostel,rules,regulations,timing,policy,warden'
+        },
+        {
+            'category': 'Hostel',
+            'question': 'What is the mess menu?',
+            'answer': 'Mess timings:\n• Breakfast: 7:30 AM - 9:00 AM\n• Lunch: 12:30 PM - 2:00 PM\n• Snacks: 4:30 PM - 5:30 PM\n• Dinner: 7:30 PM - 9:00 PM\n\nThe menu rotates weekly with variety in South Indian, North Indian, and continental items. Special meals on festivals. Veg and Non-Veg options available daily.',
+            'keywords': 'mess,menu,food,breakfast,lunch,dinner,canteen'
+        },
+
+        # ── Library ──
+        {
+            'category': 'Library',
+            'question': 'What are the library timings?',
+            'answer': 'Library timings:\n• Working Days: 8:00 AM - 8:00 PM\n• Saturdays: 9:00 AM - 5:00 PM\n• Sundays & Holidays: Closed\n• Exam Period: Extended hours till 10:00 PM\nDigital library: Accessible 24/7 with student login.',
+            'keywords': 'library,timing,hours,open,close,when'
+        },
+        {
+            'category': 'Library',
+            'question': 'How many books can I borrow?',
+            'answer': 'Book borrowing limits:\n• B.Tech students: 4 books for 15 days\n• M.Tech students: 5 books for 15 days\n• Ph.D scholars: 8 books for 30 days\n• Faculty: 10 books for 30 days\nRenewal: Once for an additional 7 days (if no reservation). Late fine: ₹2/day/book.',
+            'keywords': 'borrow,book,issue,limit,number,return,fine'
+        },
+        {
+            'category': 'Library',
+            'question': 'What digital resources does the library provide?',
+            'answer': 'Digital library resources:\n• IEEE Xplore Digital Library\n• Springer Nature\n• ScienceDirect (Elsevier)\n• NPTEL Video Lectures\n• DELNET consortium access\n• J-Gate\n• NDL (National Digital Library)\n• ProQuest\n• Over 10,000+ e-books and 5,000+ e-journals\nAccess: Use student ID and password on the library portal.',
+            'keywords': 'digital,library,ebook,journal,online,resource,database'
+        },
+        {
+            'category': 'Library',
+            'question': 'How to access the digital library?',
+            'answer': 'To access the digital library:\n1) Visit library.iare.ac.in\n2) Login with your student ID and password\n3) Browse or search for resources\n4) Access e-books, journals, and research papers\nRemote access available through VPN for off-campus students.',
+            'keywords': 'digital,library,access,login,online,ebook'
+        },
+
+        # ── Fees & Scholarships ──
+        {
+            'category': 'Fees',
+            'question': 'What is the fee structure for B.Tech?',
+            'answer': 'B.Tech fee structure (approx. per year):\n• Tuition Fee (Convener Quota): ₹1,01,000\n• Tuition Fee (Management Quota): ₹1,60,000\n• Special Fee: ₹15,000 (includes exam, library, lab)\n• Caution Deposit: ₹5,000 (one-time, refundable)\nPayment modes: Online (student portal), DD, or bank challan.',
+            'keywords': 'fee,tuition,cost,payment,amount,charges,structure'
+        },
+        {
+            'category': 'Fees',
+            'question': 'What scholarships are available?',
+            'answer': 'Scholarships at IARE:\n• TS Government Scholarship (SC/ST/BC/EBC/Minority)\n• AP Government Scholarship (for AP students)\n• Merit Scholarship (top rankers in EAMCET)\n• Management Merit Scholarship (based on academic performance)\n• National Scholarship Portal (NSP)\n• Central Sector Scholarship\n• AICTE Pragati Scholarship (for girls)\nApply through the respective government portals. Contact: scholarships@iare.ac.in',
+            'keywords': 'scholarship,financial,aid,merit,government,fee,waiver'
+        },
+        {
+            'category': 'Fees',
+            'question': 'How to pay fees online?',
+            'answer': 'Online fee payment steps:\n1) Login to student portal (portal.iare.ac.in)\n2) Go to "Fee Payment" section\n3) Select the fee type and semester\n4) Choose payment method (Net Banking, UPI, Credit/Debit Card)\n5) Complete payment and download receipt\nFor issues: accounts@iare.ac.in or 040-24680600.',
+            'keywords': 'pay,fee,online,portal,payment,method,receipt'
+        },
+        {
+            'category': 'Fees',
+            'question': 'Is there an education loan facility?',
+            'answer': 'Yes, IARE assists students in obtaining education loans:\n• Tie-ups with SBI, Canara Bank, Bank of Baroda, HDFC Credila\n• Loan covers tuition, hostel, and living expenses\n• Interest rates: 8-12% depending on the bank\n• Documents: Admission letter, fee structure, income proof, collateral (for loans > ₹7.5 lakh)\nContact the accounts office for loan facilitation letters.',
+            'keywords': 'loan,education,bank,finance,emi,interest'
+        },
+
+        # ── Events ──
+        {
+            'category': 'Events',
+            'question': 'What major events are held at IARE?',
+            'answer': 'Major annual events at IARE:\n• Technozion - Annual Technical Fest (March)\n• Spectra - Cultural Fest (February)\n• Aeroquest - Aeronautical Symposium\n• Hack-a-thon - Coding competition\n• Sports Day - Inter-department sports (January)\n• Engineers Day Celebrations (September 15)\n• Graduation Day\n• Freshers Day\n• National-level workshops and seminars\nFollow: events@iare.ac.in for updates.',
+            'keywords': 'event,fest,cultural,technical,competition,workshop'
+        },
+        {
+            'category': 'Events',
+            'question': 'How to participate in college events?',
+            'answer': 'To participate in events:\n1) Watch for announcements on notice boards and student portal\n2) Register through the event registration link\n3) Pay registration fee (if any)\n4) Attend briefing sessions\n5) Participate and win prizes!\nYou can also volunteer to organize events through student clubs.',
+            'keywords': 'participate,event,register,join,competition'
+        },
+        {
+            'category': 'Events',
+            'question': 'What student clubs are available?',
+            'answer': 'IARE student clubs:\n• Coding Club - Competitive programming\n• Robotics Club - Automation & IoT projects\n• Literary Club - Debate, quiz, writing\n• Cultural Club - Dance, music, drama\n• Photography Club\n• NSS (National Service Scheme)\n• NCC (National Cadet Corps)\n• Entrepreneurship Cell (E-Cell)\n• IEEE Student Branch\n• CSI Student Chapter\n• ACM Student Chapter\nJoin through the student affairs office.',
+            'keywords': 'club,society,extra,curricular,activity,student,organization'
+        },
+
+        # ── Transport ──
+        {
+            'category': 'Transport',
+            'question': 'What are the bus routes available?',
+            'answer': 'IARE bus routes cover major areas in Hyderabad:\n• Route 1: Secunderabad - Kompally - IARE\n• Route 2: Kukatpally - BHEL - IARE\n• Route 3: Dilsukhnagar - LB Nagar - IARE\n• Route 4: Mehdipatnam - Tolichowki - IARE\n• Route 5: Ameerpet - SR Nagar - IARE\n• Route 6: ECIL - AS Rao Nagar - IARE\n• Route 7: Miyapur - Chandanagar - IARE\n• Route 8: Uppal - Nacharam - IARE\n• And 12+ more routes\nContact: transport@iare.ac.in',
+            'keywords': 'bus,route,transport,pickup,stop,area'
+        },
+        {
+            'category': 'Transport',
+            'question': 'What is the transport fee?',
+            'answer': 'Transport fee varies by distance:\n• Up to 15 km: ₹35,000/year\n• 15-25 km: ₹45,000/year\n• 25-40 km: ₹55,000/year\n• Above 40 km: ₹65,000/year\nPayment: Per semester or annual. Fee includes both pickup and drop.\nContact: transport@iare.ac.in',
+            'keywords': 'transport,bus,fee,cost,charges,price'
+        },
+        {
+            'category': 'Transport',
+            'question': 'What are the bus timings?',
+            'answer': 'Bus timings:\n• Morning pickup: 7:00 AM - 8:30 AM (varies by route)\n• College arrival: By 9:00 AM\n• Evening departure: 4:45 PM from campus\n• Saturday: Regular timing, departure at 1:00 PM\nBuses are GPS tracked. Download the IARE app for live tracking.',
+            'keywords': 'bus,timing,schedule,morning,evening,departure'
+        },
+
+        # ── WiFi & IT ──
+        {
+            'category': 'WiFi',
+            'question': 'How to connect to campus WiFi?',
+            'answer': 'Campus WiFi connection:\n• SSID: IARE-Student (for students) or IARE-Faculty (for faculty)\n• Username: Your Student/Employee ID\n• Password: Same as student portal password\n• Coverage: All academic blocks, library, hostel\n• Speed: Up to 100 Mbps\nTroubleshooting: ithelpdesk@iare.ac.in or ext. 234',
+            'keywords': 'wifi,connect,internet,network,login,password,ssid'
+        },
+        {
+            'category': 'WiFi',
+            'question': 'WiFi is not working, what should I do?',
+            'answer': 'WiFi troubleshooting steps:\n1) Forget the IARE network and reconnect\n2) Restart your device\n3) Make sure you are using correct credentials\n4) Check if your account is active on the portal\n5) Move closer to an access point\n6) Clear browser cache if using captive portal\nIf issue persists, contact IT Helpdesk:\n• Email: ithelpdesk@iare.ac.in\n• Phone: Ext. 234\n• Location: IT Block, Room 102',
+            'keywords': 'wifi,not,working,problem,issue,slow,disconnect'
+        },
+
+        # ── Labs & Facilities ──
+        {
+            'category': 'Facilities',
+            'question': 'What labs are available at IARE?',
+            'answer': 'IARE labs include:\n• CSE: Programming Lab, Networks Lab, AI/ML Lab, Cyber Security Lab, Cloud Computing Lab\n• ECE: VLSI Lab, Embedded Systems Lab, Communication Lab, Microprocessor Lab\n• EEE: Machines Lab, Power Electronics Lab, Control Systems Lab\n• MECH: CAD/CAM Lab, Thermal Engineering Lab, Workshop\n• CIVIL: Surveying Lab, Material Testing Lab, CAD Lab\n• General: Physics Lab, Chemistry Lab, English Language Lab\nAll labs have modern equipment and licensed software.',
+            'keywords': 'lab,laboratory,computer,workshop,practical,equipment'
         },
         {
             'category': 'Facilities',
             'question': 'Does campus have medical facilities?',
-            'answer': 'Yes, we have a medical center with qualified doctors and nursing staff. Available 9 AM - 5 PM. Emergency services 24/7.',
-            'keywords': 'medical,health,doctor,hospital,emergency'
+            'answer': 'Yes, IARE has a medical center on campus:\n• Qualified doctor available from 9 AM - 5 PM\n• Nursing staff available throughout the day\n• First Aid facility 24/7\n• Ambulance on standby for emergencies\n• Tie-up with nearby hospitals (Apollo, Medicover, KIMS)\n• Regular health check-ups for hostel students\n• Counselling services available\nLocation: Near Admin Block, Ground Floor.',
+            'keywords': 'medical,health,doctor,hospital,emergency,clinic'
         },
         {
-            'category': 'Sports',
+            'category': 'Facilities',
             'question': 'What sports facilities are available?',
-            'answer': 'We have facilities for Cricket, Football, Basketball, Volleyball, Tennis, Badminton, and Indoor games. Gym available with modern equipment.',
-            'keywords': 'sports,games,gym,fitness,athletics'
+            'answer': 'IARE sports facilities:\n• Cricket ground with practice nets\n• Football ground\n• Basketball court (2)\n• Volleyball court (2)\n• Badminton courts (indoor, 4)\n• Tennis court\n• Table Tennis (6 tables)\n• Chess room\n• Gymnasium with modern equipment\n• Athletics track (200m)\n• Kabaddi & Kho-Kho grounds\n• Yoga & meditation hall\nCoaches available for all major sports. Inter-college tournaments hosted annually.',
+            'keywords': 'sports,games,gym,fitness,athletics,ground,court'
+        },
+        {
+            'category': 'Facilities',
+            'question': 'Is there a canteen on campus?',
+            'answer': 'Yes, IARE has multiple food outlets:\n• Main Canteen (near Admin Block) - Meals, snacks, beverages\n• Food Court - Multiple stalls with variety\n• Juice Corner\n• Coffee & Tea kiosks in each block\nTimings: 8:00 AM - 6:00 PM\nPrices are subsidized for students. Both veg and non-veg options available.',
+            'keywords': 'canteen,food,eat,snack,restaurant,cafeteria'
+        },
+        {
+            'category': 'Facilities',
+            'question': 'Is there a bank/ATM on campus?',
+            'answer': 'Banking facilities on campus:\n• SBI ATM located near the main gate\n• Canara Bank extension counter (operates Tue & Thu, 11 AM - 2 PM)\n• Online banking kiosks in the library\n• Fee payment counter at the accounts office\nNearest full-service bank branches are located in Dundigal village (1 km from campus).',
+            'keywords': 'bank,atm,money,cash,withdrawal,sbi'
+        },
+
+        # ── Contact ──
+        {
+            'category': 'Contact',
+            'question': 'What is the college contact number?',
+            'answer': 'IARE Contact Information:\n• Main Office: 040-24680600\n• Admissions: 040-24680611\n• Accounts: 040-24680622\n• Principal Office: 040-24680601\n• Exam Branch: 040-24680633\n• Hostel: 040-24680644\n• Transport: 040-24680655\n• Toll-free: 1800-425-8555\nEmail: info@iare.ac.in\nWebsite: www.iare.ac.in',
+            'keywords': 'contact,phone,number,call,reach,office,telephone'
+        },
+        {
+            'category': 'Contact',
+            'question': 'What is the college email address?',
+            'answer': 'IARE email addresses:\n• General Enquiry: info@iare.ac.in\n• Admissions: admissions@iare.ac.in\n• Principal: principal@iare.ac.in\n• Exam Branch: exam@iare.ac.in\n• Placements: placements@iare.ac.in\n• Accounts: accounts@iare.ac.in\n• IT Helpdesk: ithelpdesk@iare.ac.in\n• Hostel: hostel@iare.ac.in\n• Transport: transport@iare.ac.in',
+            'keywords': 'email,mail,id,address,contact,write'
+        },
+
+        # ── Certifications & Training ──
+        {
+            'category': 'Academics',
+            'question': 'What certifications can I pursue at IARE?',
+            'answer': 'IARE supports various certification programs:\n• AWS Cloud Practitioner\n• Microsoft Azure Fundamentals\n• Google IT Support\n• Cisco CCNA\n• Oracle Java Certification\n• SAS Programming\n• NPTEL Swayam Courses (with JNTUH credit transfer)\n• Coursera/edX MOOCs\n• Red Hat Linux Administration\nMany certifications have subsidized exam fees through college partnerships.',
+            'keywords': 'certification,certificate,course,training,skill,online'
+        },
+        {
+            'category': 'Academics',
+            'question': 'What research opportunities are available?',
+            'answer': 'Research opportunities at IARE:\n• Funded research projects under DST, AICTE, UGC\n• Student research programs\n• Research labs: AI/ML Research Lab, IoT Lab, Cyber Security Research Center\n• Paper publication support (IEEE, Springer, Elsevier journals)\n• International conference participation (travel grants available)\n• Industry-collaborated R&D projects\n• Innovation and Incubation Center\nContact your department HOD for guidance.',
+            'keywords': 'research,project,paper,publication,journal,conference,phd'
+        },
+
+        # ── Student Services ──
+        {
+            'category': 'General',
+            'question': 'How to access the student portal?',
+            'answer': 'Student Portal access:\n• URL: portal.iare.ac.in\n• Username: Your Roll Number (e.g., 23951A62B0)\n• Default Password: Your Date of Birth (DDMMYYYY)\n• Features: Attendance, Marks, Fee Payment, Timetable, Notices\nIf locked out, contact your department office or email: ithelpdesk@iare.ac.in',
+            'keywords': 'portal,student,login,access,online,website'
+        },
+        {
+            'category': 'General',
+            'question': 'How to get ID card replacement?',
+            'answer': 'ID card replacement process:\n1) File an FIR/complaint at the nearest police station (if lost)\n2) Submit application at Admin Office with FIR copy\n3) Attach a passport-size photograph\n4) Pay replacement fee: ₹200\n5) New ID card will be issued within 5-7 working days.\nKeep your ID card safe - it is required for entry and all campus services.',
+            'keywords': 'id,card,identity,lost,replacement,new'
+        },
+        {
+            'category': 'General',
+            'question': 'What is the grievance redressal process?',
+            'answer': 'Grievance Redressal:\n1) Submit complaint via the online grievance portal\n2) Or write to grievance@iare.ac.in\n3) The Grievance Redressal Committee will acknowledge within 48 hours\n4) Resolution timeline: 7-15 working days\n5) Escalation: Dean of Student Affairs → Vice Principal → Principal\nAnonymous complaints are also accepted through the suggestion box at Admin Block.',
+            'keywords': 'grievance,complaint,problem,issue,redressal,resolve'
         }
     ]
     
     try:
-        conn = sqlite3.connect('campus_assistant.db')
+        conn = sqlite3.connect(os.path.join(os.path.dirname(__file__), 'campus_assistant.db'))
         c = conn.cursor()
         
         # Check if FAQs already exist

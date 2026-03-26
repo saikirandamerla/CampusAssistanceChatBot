@@ -184,9 +184,6 @@ cd backend
 python -m venv venv
 venv\Scripts\activate
 
-# Linux/Mac
-python3 -m venv venv
-source venv/bin/activate
 ```
 
 #### 2.3 Install dependencies
@@ -517,7 +514,6 @@ For issues, questions, or suggestions:
 ## 🙏 Acknowledgments
 
 - **Google Gemini**: AI fallback for complex queries
-- **Supabase**: Authentication and database services
 - **React Icons**: Beautiful icon library
 - **Flask**: Lightweight Python web framework
 - **Vite**: Fast frontend build tool
